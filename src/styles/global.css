@@ -17,7 +17,7 @@ h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}img,video{displ
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 h1,h2,h3{font-family:var(--serif);font-weight:400;text-wrap:balance;overflow-wrap:break-word}
-h1{font-size:clamp(46px,12.6vw,60px);line-height:.98;letter-spacing:-.015em}
+h1{font-size:clamp(38px,12.6vw,60px);line-height:.98;letter-spacing:-.015em}
 h2{font-size:clamp(38px,10vw,46px);line-height:1.02;letter-spacing:-.012em}
 h3{font-size:30px;line-height:1.08;letter-spacing:-.01em}
 em{font-style:italic;color:var(--acc)}
@@ -70,13 +70,14 @@ html.hell .tb{background:#1A1917;box-shadow:0 0 0 1px #1A1917,0 40px 70px -30px 
 @media(max-width:699px){html:has(.kopf.auf) body{overflow:hidden}}
 
 /* Übersicht */
-.held{position:relative;overflow:hidden}
+/* Einstieg: --f = Breite des vorderen Handys. Größe und Abstand richten sich nach dem Platz: links, rechts und oben ganz im Bild, unten läuft es aus dem Bereich */
+.held{position:relative;overflow:hidden;--f:min(59vw,330px);--ab:.5}
 .held::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 46% at 100% 92%,var(--glanz),transparent 72%),radial-gradient(60% 34% at 0% 72%,var(--glanz2),transparent 74%)}
 .held .w{position:relative}.held .text{padding-top:34px}
 .held .lede{margin-top:20px}.taten{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.held .buehne{position:relative;height:530px;margin-top:44px;perspective:1500px}
-.held .hy.v{--b:258px;left:50%;top:14px;margin-left:-150px;transform:rotateX(8deg) rotateY(20deg) rotateZ(-6deg)}
-.held .hy.h{--b:220px;left:50%;top:96px;margin-left:36px;transform:rotateX(6deg) rotateY(-18deg) rotateZ(7deg)}
+.held .buehne{position:relative;height:calc(var(--f)*2.05);margin-top:44px;perspective:1500px}
+.held .hy{left:50%;--l:calc(var(--f)*(var(--ab) + .88)/-2)}.held .hy.v{--b:var(--f);top:calc(var(--f)*.06);margin-left:var(--l);transform:rotateX(8deg) rotateY(20deg) rotateZ(-6deg)}
+.held .hy.h{--b:calc(var(--f)*.88);top:calc(var(--f)*.36);margin-left:calc(var(--l) + var(--f)*var(--ab));transform:rotateX(6deg) rotateY(-18deg) rotateZ(7deg)}
 .teil{padding:88px 0 0}.teil.letzt{padding-bottom:100px}
 .kpf{display:grid;gap:14px;margin-bottom:32px}
 .drei{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--rand)*-1);padding:2px var(--rand)}
@@ -201,11 +202,8 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   .blatt{inset:84px 0 auto auto;right:28px;width:360px;border-radius:24px;background:var(--s1);box-shadow:0 0 0 1px var(--edge2),0 40px 70px -30px rgba(0,0,0,.7);max-height:calc(100vh - 110px);transform:translateY(-8px)}
   html.hell .blatt{box-shadow:0 0 0 1px var(--edge),0 30px 60px -30px rgba(60,40,10,.4)}
   .blatt nav{padding:12px 28px 0}.blatt nav a{min-height:56px;font-size:28px}.blatt .fuss2{padding:18px 28px 24px}
-  /* Einstieg: --f = Breite des vorderen Handys, richtet sich nach dem Platz. Alles andere hängt daran, so passen beide Handys immer ganz ins Bild */
-  .held{overflow:clip visible;--innen:calc(min(100vw,var(--breite)) - 2*var(--rand));--f:min(.38*var(--innen),320px)}
-  .held .text{padding-top:52px;max-width:660px}.held .buehne{height:calc(var(--f)*2.66);margin:44px 0 40px}
-  .held .hy.v{--b:var(--f);margin-left:calc(var(--f)*-.94);top:calc(var(--f)*.08)}.held .hy.h{--b:calc(var(--f)*.9);margin-left:calc(var(--f)*.1);top:calc(var(--f)*.42)}
-  .held::before{-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+  .held{--innen:calc(min(100vw,var(--breite)) - 2*var(--rand));--f:min(44vw,370px);--ab:1.08}
+  .held .text{padding-top:52px;max-width:660px}.held .buehne{height:calc(var(--f)*1.94);margin-top:30px}
   .teil{padding-top:120px}.teil.letzt{padding-bottom:130px}.kpf{margin-bottom:44px}
   .drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;overflow:visible;margin:0;padding:0}.kachel{height:auto;aspect-ratio:.68;container-type:inline-size}.kachel .hy{--b:72cqw;margin-left:-36cqw;top:14cqw}.punkte{display:none}
   .drei h3{font-size:28px}
@@ -230,10 +228,10 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   .menue,.blatt{display:none}.reihe{display:flex;gap:2px;margin-left:auto}
   .reihe a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:999px;font-size:16px;color:var(--tx2);transition:color .15s}.reihe a:hover{color:var(--tx)}
   .reihe a[aria-current]{color:var(--tx);background:var(--s3);font-weight:500}.kopf .btn{margin-left:6px}
-  .held .w{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);min-height:min(760px,100svh - 84px);align-items:center;gap:20px}
-  .held{--f:clamp(180px,min(.222*var(--innen),(100svh - 150px)/2.6),340px)}
+  .held .w{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);align-items:center;gap:20px}
+  .held{--f:calc(((var(--innen) - 20px)/2.02 + 30px)/1.74);--ab:.72}
   .held::before{background:radial-gradient(56% 90% at 100% 88%,var(--glanz),transparent 74%)}
-  .held .text{padding:20px 0 40px}.held .buehne{margin:0}
+  .held .text{padding:20px 0 60px}.held .lede{max-width:92%}.held .buehne{margin:0;align-self:end;height:min(var(--f)*2.21,max(640px,100svh - 84px))}.held .hy.v{top:calc(var(--f)*.16)}.held .hy.h{top:calc(var(--f)*.5)}
   .kpf.zwei{grid-template-columns:1fr 1fr;align-items:end;gap:60px}
   .kachel{aspect-ratio:.84}.kachel .hy{--b:70cqw;margin-left:-35cqw}.drei h3{font-size:34px}.drei .t{padding-top:26px}
   .sk{padding:84px 0 54px}.gruppe{padding-top:96px}

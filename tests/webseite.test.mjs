@@ -121,20 +121,24 @@ browserTest('keine Seite ist breiter als der Bildschirm, keine Fehler, Hell und 
 /* [Breite, Höhe]: iPad mini, iPad, iPad Air, iPad Pro hoch und quer, Laptops, große Bildschirme */
 const GROSS = [[700, 1000], [744, 1133], [768, 1024], [820, 1180], [834, 1194], [999, 1200], [1000, 700], [1024, 768], [1024, 1366], [1133, 744], [1180, 820], [1194, 834], [1280, 720], [1366, 1024], [1440, 900], [1500, 900], [1920, 1080], [2560, 1300]];
 
-browserTest('Tablet und Desktop: beide Handys der Startseite sind immer ganz zu sehen', async () => {
+/* Wunsch: die Handys stehen groß im Einstieg, links, rechts und oben ganz im Bild, nur unten laufen sie aus dem Bereich */
+browserTest('Startseite: beide Handys sind groß und nur unten angeschnitten', async () => {
   const p = await seite('/lp', { ruhig: true });
-  for (const [width, height] of GROSS) {
+  for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], [600, 900], ...GROSS]) {
     await p.setViewportSize({ width, height });
     const r = await p.evaluate(() => {
-      const held = document.querySelector('.held').getBoundingClientRect(), text = document.querySelector('.held .text').getBoundingClientRect();
-      return [...document.querySelectorAll('.held .hy')].map((e) => {
-        const b = e.getBoundingClientRect(), rand = b.width * 0.04;
-        return { links: b.left - rand >= 0, rechts: b.right + rand <= document.documentElement.clientWidth, unten: b.bottom + rand <= held.bottom, frei: innerWidth < 1000 ? b.top > text.bottom : b.left > document.querySelector('.held .taten').getBoundingClientRect().left + 300 };
-      });
+      const q = (s) => document.querySelector(s), held = q('.held').getBoundingClientRect(), kopf = q('.kopf').getBoundingClientRect(), zeilen = ['h1', '.lede', '.taten .btn:last-child'].map((s) => { const g = document.createRange(); g.selectNodeContents(q('.held ' + s)); return g.getBoundingClientRect(); });
+      const rechts = Math.max(...zeilen.map((z) => z.right)), taten = q('.held .taten').getBoundingClientRect().bottom;
+      return { schnitt: getComputedStyle(q('.held')).overflowY, breit: q('.held .hy.v').offsetWidth, handys: [...document.querySelectorAll('.held .hy')].map((e) => {
+        const b = e.getBoundingClientRect(), rand = b.width * 0.035;
+        return { links: b.left - rand >= 0, rechts: b.right + rand <= document.documentElement.clientWidth, oben: b.top - rand >= kopf.bottom, unten: b.bottom > held.bottom, frei: innerWidth < 1000 ? b.top - rand > taten : b.left - rand > rechts };
+      }) };
     });
-    for (const h of r) assert.deepEqual(h, { links: true, rechts: true, unten: true, frei: true }, `${width}x${height}`);
-    /* quer und am Desktop steht der ganze Einstieg auf dem ersten Bildschirm */
-    if (width >= 1000 && height >= 740) assert.ok(await p.evaluate(() => Math.max(...[...document.querySelectorAll('.held .hy')].map((e) => e.getBoundingClientRect().bottom)) <= innerHeight), `${width}x${height} passt nicht auf den Bildschirm`);
+    const wo = `${width}x${height}`;
+    for (const h of r.handys) assert.deepEqual(h, { links: true, rechts: true, oben: true, unten: true, frei: true }, wo);
+    assert.equal(r.schnitt, 'hidden', wo);
+    const mind = width < 700 ? Math.min(width * 0.58, 330) : width < 1000 ? Math.min(width * 0.43, 330) : width < 1180 ? width * 0.26 : 315;
+    assert.ok(r.breit >= mind, `${wo}: vorderes Handy nur ${r.breit} px breit, mindestens ${mind}`);
   }
 });
 
@@ -265,19 +269,6 @@ browserTest('mit „Bewegung reduzieren“ verschwindet der Play-Knopf nicht', a
   assert.equal(await p.locator('.vp .play').first().evaluate((e) => getComputedStyle(e).opacity), '1');
 });
 
-browserTest('Desktop und Tablet: Schatten der Handys wird unten nicht abgeschnitten', async () => {
-  for (const [breite, hoehe] of [[820, 1180], [1366, 1024], [1920, 1080]]) {
-    const p = await seite('/lp', { breite, hoehe, ruhig: true });
-    const s = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.held')); return [c.overflowX, c.overflowY]; });
-    assert.deepEqual(s, ['clip', 'visible'], `${breite}`);
-  }
-});
-
-browserTest('Handy: das Gerät im Einstieg ragt nicht in den nächsten Abschnitt', async () => {
-  const p = await seite('/lp', { breite: 390, hoehe: 844, ruhig: true });
-  assert.notEqual(await p.evaluate(() => getComputedStyle(document.querySelector('.held')).overflowY), 'visible');
-});
-
 /* „Auf jedem Gerät“: Oberfläche läuft an wie beim Öffnen der App */
 const werte = (p) => p.evaluate(() => {
   const t = (s) => document.querySelector('.live ' + s).textContent.trim(), b = (s) => { const i = document.querySelector('.live ' + s); return Math.round(i.getBoundingClientRect().width / i.parentNode.getBoundingClientRect().width * 100); };
@@ -345,5 +336,18 @@ browserTest('Auf jedem Gerät: die Balken sind auch am Handy mindestens 1 px hoc
     await p.setViewportSize({ width, height: 844 });
     const h = await p.evaluate(() => [...document.querySelectorAll('.live .z-ziel i, .live .st i')].map((i) => parseFloat(getComputedStyle(i).height)));
     assert.ok(h.length === 3 && h.every((x) => x >= 1), `${width}: ${h}`);
+  }
+});
+
+browserTest('schmale Handys: die große Überschrift der Startseite bricht kein Wort auseinander', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const width of [320, 344, 360, 390]) {
+    await p.setViewportSize({ width, height: 740 });
+    const kaputt = await p.evaluate(() => {
+      const t = document.querySelector('.held h1').firstChild, aus = [];
+      for (const m of t.data.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (r.getClientRects().length > 1) aus.push(m[0]); }
+      return aus;
+    });
+    assert.deepEqual(kaputt, [], String(width));
   }
 });
