@@ -10,7 +10,7 @@ const DIST = new URL('../dist/', import.meta.url).pathname;
 const SEITEN = ['/', '/impressum', '/datenschutz', '/lp', '/lp/funktionen', '/lp/screenshots', '/lp/preise', '/lp/faq', '/lp/mission', '/lp/kontakt'];
 const LP = SEITEN.filter((s) => s.startsWith('/lp'));
 /* Ziele, die vercel.json an andere Projekte weiterleitet */
-const EXTERN = ['/lernpuls', '/tb'];
+const EXTERN = ['/lernpuls'];
 const datei = (url) => {
   const p = path.join(DIST, decodeURIComponent(url.split(/[?#]/)[0]));
   return fs.existsSync(p) && fs.statSync(p).isDirectory() ? path.join(p, 'index.html') : p;
@@ -46,6 +46,12 @@ test('altes Design ist weg: kein Violett, kein Cyan, keine Schriften von Google'
     assert.doesNotMatch(t, /Learnspace|September 2026/, f);
     assert.doesNotMatch(t, /\p{Emoji_Presentation}|\uFE0F/u, f);
   }
+});
+
+test('Alle Apps zeigt Lernpuls und das Eltern Panel, sonst nichts', () => {
+  const h = html('/');
+  assert.deepEqual([...h.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]), ['Lernpuls', 'Eltern Panel']);
+  assert.doesNotMatch(h, /Tankbuch|Pflanzen|href="\/tb/);
 });
 
 test('Rechtstexte sind wortgleich geblieben', () => {

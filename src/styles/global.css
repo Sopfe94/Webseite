@@ -243,8 +243,8 @@ a.app:hover{background:var(--s2)}
 .recht-text p,.recht-text address{color:var(--tx2);font-style:normal;overflow-wrap:break-word}.recht-text a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .recht-text strong{color:var(--tx);font-weight:500}.recht-text hr{border:0;border-top:1px solid var(--edge2);margin:44px 0}.recht-text .stand{font-size:15px;margin-top:40px}
 .schmal{padding:18px 0}.schmal .w{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-size:15px;color:var(--tx2)}.schmal a{min-height:44px;display:inline-flex;align-items:center}.schmal a:hover{color:var(--tx)}
-@media(min-width:700px){.app{padding:32px}.recht-text{padding-top:64px}}
-@media(min-width:1000px){.apps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:700px){.app{padding:32px}.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.recht-text{padding-top:64px}}
+@media(min-width:1000px){.app{padding:40px}}
 
 /* Code-Sperre, solange die Webseite im Aufbau ist */
 html:not(.gate-unlocked) body.gated>*:not(.sperre){display:none!important}
