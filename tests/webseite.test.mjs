@@ -272,3 +272,8 @@ browserTest('Desktop und Tablet: Schatten der Handys wird unten nicht abgeschnit
     assert.deepEqual(s, ['clip', 'visible'], `${breite}`);
   }
 });
+
+browserTest('Handy: das Gerät im Einstieg ragt nicht in den nächsten Abschnitt', async () => {
+  const p = await seite('/lp', { breite: 390, hoehe: 844, ruhig: true });
+  assert.notEqual(await p.evaluate(() => getComputedStyle(document.querySelector('.held')).overflowY), 'visible');
+});

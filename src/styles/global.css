@@ -70,7 +70,7 @@ html.hell .tb{background:#1A1917;box-shadow:0 0 0 1px #1A1917,0 40px 70px -30px 
 @media(max-width:699px){html:has(.kopf.auf) body{overflow:hidden}}
 
 /* Übersicht */
-.held{position:relative;overflow:hidden;overflow:clip visible}
+.held{position:relative;overflow:hidden}
 .held::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 46% at 100% 92%,var(--glanz),transparent 72%),radial-gradient(60% 34% at 0% 72%,var(--glanz2),transparent 74%)}
 .held .w{position:relative}.held .text{padding-top:34px}
 .held .lede{margin-top:20px}.taten{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -185,7 +185,7 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   html.hell .blatt{box-shadow:0 0 0 1px var(--edge),0 30px 60px -30px rgba(60,40,10,.4)}
   .blatt nav{padding:12px 28px 0}.blatt nav a{min-height:56px;font-size:28px}.blatt .fuss2{padding:18px 28px 24px}
   /* Einstieg: --f = Breite des vorderen Handys, richtet sich nach dem Platz. Alles andere hängt daran, so passen beide Handys immer ganz ins Bild */
-  .held{--innen:calc(min(100vw,var(--breite)) - 2*var(--rand));--f:min(.38*var(--innen),320px)}
+  .held{overflow:clip visible;--innen:calc(min(100vw,var(--breite)) - 2*var(--rand));--f:min(.38*var(--innen),320px)}
   .held .text{padding-top:52px;max-width:660px}.held .buehne{height:calc(var(--f)*2.66);margin:44px 0 40px}
   .held .hy.v{--b:var(--f);margin-left:calc(var(--f)*-.94);top:calc(var(--f)*.08)}.held .hy.h{--b:calc(var(--f)*.9);margin-left:calc(var(--f)*.1);top:calc(var(--f)*.42)}
   .held::before{-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
