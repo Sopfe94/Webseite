@@ -337,3 +337,13 @@ browserTest('Auf jedem Gerät: das Handy davor verdeckt das Tagesziel nicht', as
     assert.ok(luft >= 4, `${width}: ${luft}`);
   }
 });
+
+/* Safari auf dem iPhone zeichnet die goldene Füllung nicht, wenn der Balken unter 1 px hoch ist */
+browserTest('Auf jedem Gerät: die Balken sind auch am Handy mindestens 1 px hoch', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const width of [320, 390, 430, 820]) {
+    await p.setViewportSize({ width, height: 844 });
+    const h = await p.evaluate(() => [...document.querySelectorAll('.live .z-ziel i, .live .st i')].map((i) => parseFloat(getComputedStyle(i).height)));
+    assert.ok(h.length === 3 && h.every((x) => x >= 1), `${width}: ${h}`);
+  }
+});
