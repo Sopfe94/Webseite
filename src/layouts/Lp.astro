@@ -9,8 +9,7 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
-/* Startseite 2 zählt im Menü als Übersicht */
-const hier = Astro.url.pathname.replace(/(\.html|\/)$/, '').replace('/startseite-2', '');
+const hier = Astro.url.pathname.replace(/(\.html|\/)$/, '');
 ---
 <Grund title={title} description={description}>
   <header class="kopf" id="kopf"><div class="w">

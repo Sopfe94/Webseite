@@ -7,9 +7,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
-const SEITEN = ['/', '/impressum', '/datenschutz', '/lp', '/lp/funktionen', '/lp/screenshots', '/lp/preise', '/lp/faq', '/lp/mission', '/lp/kontakt', '/lp/startseite-2'];
-/* Seiten im Menü. Startseite 2 steht dort nicht, sie ist nur zum Vergleichen da */
-const LP = SEITEN.filter((s) => s.startsWith('/lp') && s !== '/lp/startseite-2');
+const SEITEN = ['/', '/impressum', '/datenschutz', '/lp', '/lp/funktionen', '/lp/screenshots', '/lp/preise', '/lp/faq', '/lp/mission', '/lp/kontakt'];
+const LP = SEITEN.filter((s) => s.startsWith('/lp'));
 /* Ziele, die vercel.json an andere Projekte weiterleitet */
 const EXTERN = ['/lernpuls'];
 const datei = (url) => {
@@ -372,21 +371,5 @@ browserTest('Startseite: unter den Handys läuft eine gerade goldene Linie über
     assert.ok(rgb.every((c, i) => Math.abs(c - [15, 15, 17][i]) <= 4), `${width}: Schein über der Linie ${rgb}`);
     assert.ok(l.hoehe > 0 && l.hoehe <= 2, `${width}: ${l.hoehe}`);
     assert.deepEqual({ ...l, hoehe: 0 }, { inhalt: '""', breite: width, hoehe: 0, unten: '0px', schatten: 'none', gold: true }, String(width));
-  }
-});
-
-browserTest('Startseite 2: gleiche Seite, aber die Handys laufen unten weich in den Hintergrund aus', async () => {
-  const kern = (s) => html(s).match(/<main[\s\S]*<\/main>/)[0].replace('class="held aus"', 'class="held"');
-  assert.equal(kern('/lp/startseite-2'), kern('/lp'));
-  assert.equal(html('/lp/startseite-2').match(/<header[\s\S]*<\/header>/)[0], html('/lp').match(/<header[\s\S]*<\/header>/)[0], 'Menü');
-  const p = await seite('/lp/startseite-2', { ruhig: true });
-  for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
-    await p.setViewportSize({ width, height });
-    const b = await p.evaluate(() => document.querySelector('.held').getBoundingClientRect().bottom + scrollY);
-    const bild = await p.screenshot({ fullPage: true, clip: { x: 0, y: b - 12, width, height: 12 } });
-    /* die letzten Zeilen über dem Ende sind überall Hintergrund: keine Kante, keine Linie */
-    const abw = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const x = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data; let m = 0; for (let j = 0; j < d.length; j += 4) m = Math.max(m, Math.abs(d[j] - 15), Math.abs(d[j + 1] - 15), Math.abs(d[j + 2] - 17)); return m; }, bild.toString('base64'));
-    assert.ok(abw <= 2, `${width}: Abweichung ${abw}`);
-    assert.ok(await p.evaluate(() => { const r = document.querySelector('.held .taten .btn').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e?.closest('.btn') && getComputedStyle(document.querySelector('.held .text')).zIndex > getComputedStyle(document.querySelector('.held'), '::after').zIndex; }), `${width}: Text liegt unter dem Verlauf`);
   }
 });
