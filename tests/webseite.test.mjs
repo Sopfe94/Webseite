@@ -74,9 +74,9 @@ async function start() {
   browser = await chromium.launch();
 }
 test.after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); });
-async function seite(weg, { breite = 390, modus = 'dark', offen = true } = {}) {
+async function seite(weg, { breite = 390, hoehe = 844, modus = 'dark', offen = true, ruhig = false } = {}) {
   await start();
-  const c = await browser.newContext({ viewport: { width: breite, height: 844 }, colorScheme: modus });
+  const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, colorScheme: modus, reducedMotion: ruhig ? 'reduce' : 'no-preference' });
   c.setDefaultTimeout(6000);
   if (offen) await c.addInitScript(() => localStorage.setItem('ga_site_unlocked', '1'));
   const p = await c.newPage();
@@ -172,4 +172,50 @@ browserTest('Screenshots schalten zwischen Handy und Tablet um', async () => {
   await p.getByRole('button', { name: 'Tablet' }).click();
   assert.equal(await p.locator('.galerie.tablet').isVisible(), true);
   assert.equal(await p.locator('.galerie.handy').isVisible(), false);
+});
+
+/* Der echte Code steht nirgends im Klartext: hier liefert die Prüfsumme den richtigen Wert */
+async function entsperren(p) {
+  await p.evaluate(() => {
+    const soll = document.documentElement.innerHTML.match(/CODE_HASH = '([0-9a-f]{64})'/)[1];
+    crypto.subtle.digest = async () => new Uint8Array(soll.match(/../g).map((x) => parseInt(x, 16))).buffer;
+  });
+  await p.fill('#site-gate-input', '1');
+  await p.click('#site-gate-btn');
+  await p.locator('main').waitFor();
+}
+
+browserTest('nach dem Entsperren landet die Seite an der Sprungmarke', async () => {
+  const p = await seite('/lp/funktionen#kalender', { offen: false });
+  await entsperren(p);
+  await p.waitForFunction(() => { const t = document.getElementById('kalender').getBoundingClientRect().top; return t > 100 && t < 240; });
+});
+
+browserTest('nach dem Entsperren ist der erste Bereich markiert', async () => {
+  const p = await seite('/lp/funktionen', { offen: false });
+  await entsperren(p);
+  await p.waitForFunction(() => document.querySelectorAll('.sprung a')[0].classList.contains('an'));
+});
+
+browserTest('Code-Eingabe ist auch auf niedrigem Bildschirm ganz erreichbar', async () => {
+  const p = await seite('/lp', { offen: false, breite: 844, hoehe: 320 });
+  await p.mouse.move(400, 160);
+  await p.mouse.wheel(0, 600);
+  await p.waitForFunction(() => document.querySelector('#site-gate-btn').getBoundingClientRect().bottom <= innerHeight);
+});
+
+browserTest('Pro-Video: Tastatur bleibt beim Video, danach kommt der Knopf zurück', async () => {
+  const p = await seite('/lp/preise');
+  await p.evaluate(() => { HTMLMediaElement.prototype.play = async () => {}; });
+  await p.locator('#profilm button').focus();
+  await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => document.activeElement.tagName), 'VIDEO');
+  await p.evaluate(() => document.querySelector('#profilm video').dispatchEvent(new Event('ended')));
+  assert.equal(await p.evaluate(() => document.activeElement.tagName), 'BUTTON');
+});
+
+browserTest('mit „Bewegung reduzieren“ verschwindet der Play-Knopf nicht', async () => {
+  const p = await seite('/lp/funktionen', { ruhig: true });
+  await p.locator('.vp button').first().click();
+  assert.equal(await p.locator('.vp .play').first().evaluate((e) => getComputedStyle(e).opacity), '1');
 });

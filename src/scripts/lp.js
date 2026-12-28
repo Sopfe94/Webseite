@@ -68,6 +68,10 @@ if (film) {
   const v = $('video', film);
   const start = $('button', film);
   const zeige = (laeuft) => { v.controls = laeuft; start.hidden = laeuft; };
-  start.addEventListener('click', () => { zeige(true); v.play().catch(() => zeige(false)); });
-  v.addEventListener('ended', () => zeige(false));
+  start.addEventListener('click', () => { zeige(true); v.focus(); v.play().catch(() => zeige(false)); });
+  v.addEventListener('ended', () => {
+    const amVideo = document.activeElement === v;
+    zeige(false);
+    if (amVideo) start.focus();
+  });
 }
