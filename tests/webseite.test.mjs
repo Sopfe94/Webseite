@@ -425,7 +425,18 @@ browserTest('Lernpuls Pro: Zahlen, Balken und Flamme laufen beim Hinscrollen an,
   }
 });
 
-/* Das gekippte Handy meldet durch Rundung oft nur 0,9999999 sichtbar: „ganz zu sehen“ darf daran nicht scheitern */
+/* Safari verrechnet sich beim gekippten Handy und meldet je nach Breite nur 93 bis 96 % sichtbar, dann blieb alles bei 0 %.
+   Deshalb darf nichts beobachtet werden, das in einem gekippten Teil steckt */
+browserTest('Anlaufen hängt nie an einem gekippten Element', async () => {
+  const p = await seite('/lp');
+  await p.addInitScript(() => { window.ziele = []; const o = IntersectionObserver.prototype.observe; IntersectionObserver.prototype.observe = function (e) { window.ziele.push(e); return o.call(this, e); }; });
+  await p.reload();
+  const r = await p.evaluate(() => window.ziele.map((e) => { for (let x = e; x; x = x.parentElement) if (getComputedStyle(x).transform !== 'none') return e.className + ' in ' + x.className; return ''; }));
+  assert.ok(r.length >= 7, String(r.length));
+  assert.deepEqual(r.filter(Boolean), []);
+});
+
+/* Auch bei jeder Breite wirklich nachsehen */
 browserTest('Lernpuls Pro: läuft bei jeder Breite an', async () => {
   const p = await seite('/lp');
   for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], ...GROSS]) {

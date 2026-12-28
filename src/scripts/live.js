@@ -49,8 +49,10 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 function starte(live) {
   const $ = (s) => live.querySelector(s);
   let prozent = 70;
+  /* Safari misst gekippte Teile falsch: beim Pro-Bild wird statt des Handys eine gerade Marke an gleicher Stelle beobachtet */
+  const film = live.closest('.profilm');
 
-  /* Hochzählen: startet, sobald das Teil ganz zu sehen ist (0,95: im gekippten Handy fehlt durch Rundung immer ein Hauch), und beginnt von vorn, wenn das Gerät aus dem Bild war */
+  /* Hochzählen: startet, sobald das Teil ganz zu sehen ist, und beginnt von vorn, wenn das Gerät aus dem Bild war */
   function lauf(el, zeige) {
     let raf = 0, an = false;
     zeige(ruhig.matches ? 1 : 0);
@@ -64,9 +66,9 @@ function starte(live) {
         if (t < 1) raf = requestAnimationFrame(schritt);
       };
       raf = requestAnimationFrame(schritt);
-    }, { threshold: 0.95 }).observe(el);
+    }, { threshold: 0.95 }).observe(film ? film.querySelector('.start') : el);
     const zurueck = () => { cancelAnimationFrame(raf); an = false; zeige(ruhig.matches ? 1 : 0); };
-    new IntersectionObserver(([e]) => { if (!e.isIntersecting) zurueck(); }).observe(live);
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) zurueck(); }).observe(film || live);
     ruhig.addEventListener('change', () => { if (ruhig.matches) zurueck(); });
   }
   lauf($('.ziel'), (f) => {
@@ -138,7 +140,7 @@ function starte(live) {
     }
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); da = false; });
     cv.addEventListener('webglcontextrestored', () => { da = aufbau(); bild = ''; los(); });
-    new IntersectionObserver(([e]) => { sicht = e.isIntersecting; los(); }).observe(cv);
+    new IntersectionObserver(([e]) => { sicht = e.isIntersecting; los(); }).observe(film || cv);
   }
   flamme($('canvas'));
 }
