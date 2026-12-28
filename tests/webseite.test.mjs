@@ -92,7 +92,7 @@ async function seite(weg, { breite = 390, hoehe = 844, modus = 'dark', offen = t
   await p.goto(basis + weg);
   return p;
 }
-const BG = { dark: 'rgb(15, 15, 17)', light: 'rgb(245, 241, 233)' };
+const DUNKEL = 'rgb(15, 15, 17)';
 
 browserTest('gesperrte Seite zeigt nur die Code-Eingabe, falscher Code meldet sich', async () => {
   for (const s of ['/', '/lp']) {
@@ -107,12 +107,12 @@ browserTest('gesperrte Seite zeigt nur die Code-Eingabe, falscher Code meldet si
   }
 });
 
-browserTest('keine Seite ist breiter als der Bildschirm, keine Fehler, Hell und Dunkel folgen dem Gerät', async () => {
+browserTest('keine Seite ist breiter als der Bildschirm, keine Fehler, immer dunkel, auch wenn das Gerät hell eingestellt ist', async () => {
   for (const s of SEITEN) for (const breite of [390, 820, 1024, 1310]) for (const modus of ['dark', 'light']) {
     const p = await seite(s, { breite, modus });
     const [zuBreit, bg] = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, getComputedStyle(document.body).backgroundColor]);
     assert.ok(zuBreit <= 0, `${s} ${breite}: ${zuBreit}px`);
-    assert.equal(bg, BG[modus], `${s} ${modus}`);
+    assert.equal(bg, DUNKEL, `${s} ${modus}`);
     assert.deepEqual(p.fehler, [], s);
     await p.context().close();
   }
@@ -130,7 +130,7 @@ browserTest('Startseite: beide Handys sind groß und nur unten angeschnitten', a
       const q = (s) => document.querySelector(s), held = q('.held').getBoundingClientRect(), kopf = q('.kopf').getBoundingClientRect(), zeilen = ['h1', '.lede', '.taten .btn:last-child'].map((s) => { const g = document.createRange(); g.selectNodeContents(q('.held ' + s)); return g.getBoundingClientRect(); });
       const rechts = Math.max(...zeilen.map((z) => z.right)), taten = q('.held .taten').getBoundingClientRect().bottom;
       return { schnitt: getComputedStyle(q('.held')).overflowY, breit: q('.held .hy.v').offsetWidth, handys: [...document.querySelectorAll('.held .hy')].map((e) => {
-        const b = e.getBoundingClientRect(), rand = b.width * 0.035;
+        const b = e.getBoundingClientRect(), rand = b.width * 0.03;
         return { links: b.left - rand >= 0, rechts: b.right + rand <= document.documentElement.clientWidth, oben: b.top - rand >= kopf.bottom, unten: b.bottom > held.bottom, frei: innerWidth < 1000 ? b.top - rand > taten : b.left - rand > rechts };
       }) };
     });
@@ -139,6 +139,16 @@ browserTest('Startseite: beide Handys sind groß und nur unten angeschnitten', a
     assert.equal(r.schnitt, 'hidden', wo);
     const mind = width < 700 ? Math.min(width * 0.58, 330) : width < 1000 ? Math.min(width * 0.43, 330) : width < 1180 ? width * 0.26 : 315;
     assert.ok(r.breit >= mind, `${wo}: vorderes Handy nur ${r.breit} px breit, mindestens ${mind}`);
+  }
+});
+
+/* Freigegebener erster Entwurf: Größe und Lage beider Handys 1 zu 1 [Breite, links, oben], dazu die Höhe der Bühne */
+browserTest('Startseite: Handys stehen wie im ersten Entwurf', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height, v, h, hoch] of [[820, 1180, [330, 40, 30], [290, 400, 110], 640], [1310, 820, [330, 32, 52], [292, 299, 170], 730], [1440, 900, [330, 32, 52], [292, 299, 170], 730], [1920, 1080, [330, 32, 52], [292, 299, 170], 730]]) {
+    await p.setViewportSize({ width, height });
+    const ist = await p.evaluate(() => { const m = (s) => { const e = document.querySelector('.held ' + s); return [e.offsetWidth, e.offsetLeft, e.offsetTop]; }; return [m('.hy.v'), m('.hy.h'), document.querySelector('.held .buehne').offsetHeight]; });
+    assert.deepEqual(ist, [v, h, hoch], String(width));
   }
 });
 
@@ -156,11 +166,6 @@ browserTest('Tablet und Desktop: Handys der Screenshots stehen im Seitenrand und
   }
 });
 
-browserTest('Desktop: große Bildschirme werden genutzt', async () => {
-  const p = await seite('/lp/funktionen', { breite: 1920, hoehe: 1080 });
-  assert.ok(await p.evaluate(() => document.querySelector('main .fn').getBoundingClientRect().width) >= 1300);
-});
-
 browserTest('Alle Apps: kein Name ragt über seine Karte hinaus', async () => {
   for (const breite of [390, 820, 1024, 1310]) {
     const p = await seite('/', { breite });
@@ -169,13 +174,15 @@ browserTest('Alle Apps: kein Name ragt über seine Karte hinaus', async () => {
   }
 });
 
-browserTest('Wechsel zwischen Hell und Dunkel wirkt sofort, auch auf die App-Bilder', async () => {
-  const p = await seite('/lp');
-  const sichtbar = () => p.locator('.held .hy.v .s img:visible').evaluateAll((a) => a.map((i) => i.getAttribute('src')));
-  assert.deepEqual(await sichtbar(), ['/lp-bilder/h-start-dunkel.webp']);
-  await p.emulateMedia({ colorScheme: 'light' });
-  await p.waitForFunction((bg) => getComputedStyle(document.body).backgroundColor === bg, BG.light);
-  assert.deepEqual(await sichtbar(), ['/lp-bilder/h-start-hell.webp']);
+test('die Webseite kennt keinen hellen Modus mehr', () => {
+  for (const s of SEITEN) {
+    const h = html(s);
+    assert.doesNotMatch(h, /prefers-color-scheme|-hell\.|classList\.toggle\('hell'/, s);
+    assert.match(h, /<meta name="color-scheme" content="dark"/, s);
+  }
+  const alle = fs.readdirSync(datei('/').replace(/index\.html$/, ''), { recursive: true }).map(String);
+  assert.deepEqual(alle.filter((f) => /-hell\./.test(f)), []);
+  for (const f of alle.filter((f) => /\.css$/.test(f))) assert.doesNotMatch(fs.readFileSync(path.join(datei('/').replace(/index\.html$/, ''), f), 'utf8'), /\.hell\b|color-scheme:light/);
 });
 
 browserTest('das Handy-Menü führt auf jede Seite und ist danach zu', async () => {

@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 
-/* Gemeinsamer Rahmen aller Seiten: Kopfdaten, Hell/Dunkel, Code-Sperre */
+/* Gemeinsamer Rahmen aller Seiten: Kopfdaten, Code-Sperre. Die Webseite ist immer dunkel */
 interface Props {
   title: string;
   description: string;
@@ -15,20 +15,15 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0F0F11" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F5F1E9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F0F11" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/images/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-    <!-- Vor dem ersten Zeichnen: Hell oder Dunkel nach Gerät, Sperre öffnen, wenn der Code schon eingegeben wurde -->
+    <!-- Vor dem ersten Zeichnen: Sperre öffnen, wenn der Code schon eingegeben wurde -->
     <script is:inline>
       (function () {
-        var html = document.documentElement;
-        var hell = matchMedia('(prefers-color-scheme: light)');
-        function modus() { html.classList.toggle('hell', hell.matches); }
-        modus();
-        hell.addEventListener('change', modus);
         try {
-          if (localStorage.getItem('ga_site_unlocked') === '1') html.classList.add('gate-unlocked');
+          if (localStorage.getItem('ga_site_unlocked') === '1') document.documentElement.classList.add('gate-unlocked');
         } catch (e) {}
       })();
     </script>

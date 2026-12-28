@@ -6,7 +6,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 uRes;uniform float uT,uI,uL;uniform vec3 uF[3];uniform int uN;
+uniform vec2 uRes;uniform float uT,uI;uniform vec3 uF[3];uniform int uN;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int k=0;k<4;k++){v+=a*noise(p);p=p*2.03+vec2(17.3,9.1);a*=.5;}return v;}
@@ -35,8 +35,8 @@ void main(){
  float s=fbm(uv*vec2(1.7,1.4)+vec2(-t*.04,-t*.13)+1.8*fbm(uv*1.3+vec2(t*.03,-t*.09)));
  float dens=smoothstep(.36,.82,s);
  float fill=.3+.7*near;
- float sm=dens*fill*smoothstep(.02,.3,uI)*(.3+.7*uI)*mix(.42,.34,uL);
- vec3 sc=mix(vec3(.68,.66,.64),vec3(.3,.27,.25),uL)+vec3(.55,.2,.02)*glow*.35*(1.-uL*.4);
+ float sm=dens*fill*smoothstep(.02,.3,uI)*(.3+.7*uI)*.42;
+ vec3 sc=vec3(.68,.66,.64)+vec3(.55,.2,.02)*glow*.35;
  vec4 o=vec4(sc*sm,sm);
  float ga=glow*.2*(.3+.7*uI);o=o+vec4(vec3(1.,.5,.12)*ga,ga*.6)*(1.-o.a);
  o=fl+o*(1.-fl.a);
@@ -102,7 +102,7 @@ function flamme(cv) {
     const al = gl.getAttribLocation(prog, 'a');
     gl.enableVertexAttribArray(al);
     gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uT', 'uI', 'uL', 'uF', 'uN'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uT', 'uI', 'uF', 'uN'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     return true;
   }
   let da = aufbau(), sicht = false, raf = 0, t = Math.random() * 20, cur = prozent / 100, zuletzt = 0, bild = '';
@@ -117,10 +117,10 @@ function flamme(cv) {
     if (!w || !h) return;
     /* so fein wie in der App (Karte 870 breit), auch wenn das Tablet hier kleiner ist */
     const dpr = Math.min(1.5, devicePixelRatio || 1) * Math.max(1, Math.min(1.5, 870 / w));
-    const still = ruhig.matches, hell = document.documentElement.classList.contains('hell') ? 1 : 0;
+    const still = ruhig.matches;
     cur = still ? prozent / 100 : cur + (prozent / 100 - cur) * Math.min(1, dt * 4);
     if (!still) t += dt;
-    const neu = [w, h, dpr, cur, hell].join();
+    const neu = [w, h, dpr, cur].join();
     if (still && neu === bild) return;
     bild = neu;
     const W = Math.round(w * dpr), H = Math.round(h * dpr);
@@ -131,7 +131,6 @@ function flamme(cv) {
     gl.uniform2f(U.uRes, W, H);
     gl.uniform1f(U.uT, t);
     gl.uniform1f(U.uI, cur);
-    gl.uniform1f(U.uL, hell);
     gl.uniform3fv(U.uF, new Float32Array([W / 2, (-4 * H) / 142.8, H * (0.22 + 0.5 * cur) * 0.9, 0, 0, dpr, 0, 0, dpr]));
     gl.uniform1i(U.uN, 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
