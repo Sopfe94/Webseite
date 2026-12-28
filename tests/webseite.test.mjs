@@ -310,7 +310,7 @@ browserTest('Auf jedem Gerät: die Flamme ist da und bewegt sich, mit „Bewegun
     await fertig(p);
     assert.deepEqual(await werte(p), FERTIG);
     await p.waitForTimeout(700);
-    const k = await p.locator('.live canvas').boundingBox(), clip = { x: k.x + k.width / 2 - 25, y: k.y + k.height * 0.4, width: 50, height: k.height * 0.6 };
+    const k = await p.locator('.tb .live canvas').boundingBox(), clip = { x: k.x + k.width / 2 - 25, y: k.y + k.height * 0.4, width: 50, height: k.height * 0.6 };
     const a = await p.screenshot({ clip });
     await p.waitForTimeout(300);
     const b = await p.screenshot({ clip });
@@ -342,7 +342,7 @@ browserTest('Auf jedem Gerät: die Balken sind auch am Handy mindestens 1 px hoc
   for (const width of [320, 390, 430, 820]) {
     await p.setViewportSize({ width, height: 844 });
     const h = await p.evaluate(() => [...document.querySelectorAll('.live .z-ziel i, .live .st i')].map((i) => parseFloat(getComputedStyle(i).height)));
-    assert.ok(h.length === 3 && h.every((x) => x >= 1), `${width}: ${h}`);
+    assert.ok(h.length === 4 && h.every((x) => x >= 1), `${width}: ${h}`);
   }
 });
 
@@ -371,5 +371,68 @@ browserTest('Startseite: unter den Handys läuft eine gerade goldene Linie über
     assert.ok(rgb.every((c, i) => Math.abs(c - [15, 15, 17][i]) <= 4), `${width}: Schein über der Linie ${rgb}`);
     assert.ok(l.hoehe > 0 && l.hoehe <= 2, `${width}: ${l.hoehe}`);
     assert.deepEqual({ ...l, hoehe: 0 }, { inhalt: '""', breite: width, hoehe: 0, unten: '0px', schatten: 'none', gold: true }, String(width));
+  }
+});
+
+/* „Lernpuls Pro“: Startbild des Pro-Videos als echte Oberfläche */
+test('Lernpuls Pro auf der Startseite: Button zur Preise-Seite, kein Start-Button', () => {
+  const h = html('/lp');
+  assert.match(h, /<a class="btn" href="\/lp\/preise">Zum Pro-Bereich<\/a>/);
+  assert.doesNotMatch(h, /class="play"/);
+  assert.equal((h.match(/Mehr Werkzeuge\./g) || []).length, 1);
+});
+
+browserTest('Lernpuls Pro: Handy oben und seitlich ganz im Bild, Text und Button frei, ab Tablet rechts daneben', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], [600, 900], [699, 900], ...GROSS]) {
+    await p.setViewportSize({ width, height });
+    const r = await p.evaluate(() => {
+      const k = (e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom }; }, q = (s) => k(document.querySelector('.profilm ' + s));
+      const text = (s) => { const g = document.createRange(); g.selectNodeContents(document.querySelector('.profilm ' + s)); return k(g); };
+      return { bild: k(document.querySelector('.profilm')), handy: q('.ph .v'), h2: text('h2'), satz: text('p'), knopf: q('.btn'), schrift: parseFloat(getComputedStyle(document.querySelector('.profilm p')).fontSize) };
+    });
+    const { bild, handy, h2, satz, knopf } = r, m = `${width}: ${JSON.stringify(r)}`;
+    assert.ok(handy.left > bild.left + 4 && handy.right < bild.right - 4 && handy.top > bild.top + 4 && handy.bottom > bild.bottom, m);
+    assert.ok(h2.bottom <= satz.top + 6 && satz.bottom < knopf.top && knopf.bottom < bild.bottom - 8 && knopf.bottom - knopf.top >= 44, m);
+    for (const t of [h2, satz, knopf]) assert.ok(t.right < bild.right - 4 && t.left > bild.left + 4 && (width < 700 ? t.bottom < handy.top : t.left > handy.right), m);
+    assert.ok(r.schrift >= 15, m);
+  }
+});
+
+browserTest('Lernpuls Pro: Zahlen, Balken und Flamme laufen beim Hinscrollen an, der Button führt zu den Preisen', async () => {
+  for (const [breite, hoehe] of [[390, 844], [820, 1180], [1440, 900]]) {
+    const p = await seite('/lp', { breite, hoehe });
+    const stand = () => p.evaluate(() => { const t = (s) => document.querySelector('.profilm ' + s), i = t('.z-ziel i'); return [t('.z-prozent').textContent, t('.z-karten').textContent, t('.z-tage').textContent, i.style.width]; });
+    assert.deepEqual(await stand(), ['0 %', '0', '1', '0%'], `${breite} vorher`);
+    for (let i = 0; i < 2; i++) {
+      await p.evaluate(() => document.querySelector('.profilm').scrollIntoView({ block: 'end' }));
+      await p.waitForFunction(() => { const n = parseInt(document.querySelector('.profilm .z-prozent').textContent, 10); return n > 5 && n < 68; });
+      await p.waitForFunction(() => document.querySelector('.profilm .z-ziel i').style.width === '70%');
+      assert.deepEqual(await stand(), ['70 %', '14', '5', '70%'], String(breite));
+      if (i) break;
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.waitForFunction(() => document.querySelector('.profilm .z-prozent').textContent === '0 %');
+    }
+    await p.waitForTimeout(700);
+    const k = await p.locator('.profilm canvas').boundingBox(), clip = { x: k.x + k.width * 0.4, y: k.y + k.height * 0.35, width: k.width * 0.2, height: k.height * 0.6 };
+    const a = await p.screenshot({ clip });
+    await p.waitForTimeout(300);
+    assert.ok(!a.equals(await p.screenshot({ clip })), `${breite}: Flamme steht still`);
+    assert.deepEqual(p.fehler, []);
+    await p.locator('.profilm .btn').click();
+    await p.waitForURL(/\/lp\/preise/);
+    await p.context().close();
+  }
+});
+
+/* Das gekippte Handy meldet durch Rundung oft nur 0,9999999 sichtbar: „ganz zu sehen“ darf daran nicht scheitern */
+browserTest('Lernpuls Pro: läuft bei jeder Breite an', async () => {
+  const p = await seite('/lp');
+  for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], ...GROSS]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.waitForFunction(() => document.querySelector('.profilm .z-prozent').textContent === '0 %');
+    await p.evaluate(() => document.querySelector('.profilm .ziel').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await p.waitForFunction(() => parseInt(document.querySelector('.profilm .z-prozent').textContent, 10) > 0, null, { timeout: 4000 }).catch(() => assert.fail(`${width}: läuft nicht an`));
   }
 });

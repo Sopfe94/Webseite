@@ -1,4 +1,4 @@
-/* Tablet auf der Übersicht: läuft an wie die Startseite der App beim Öffnen.
+/* Tablet und Pro-Bild auf der Übersicht: laufen an wie die Startseite der App beim Öffnen.
    Zeiten, Ease-out und Flamme (WebGL-Shader) unverändert aus der App übernommen. */
 const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -44,99 +44,102 @@ void main(){
  gl_FragColor=o;}
 `;
 
-const live = document.querySelector('.live');
-const $ = (s) => live.querySelector(s);
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
-let prozent = 70;
 
-/* Hochzählen: startet, sobald das Teil ganz zu sehen ist, und beginnt von vorn, wenn das Tablet aus dem Bild war */
-function lauf(el, zeige) {
-  let raf = 0, an = false;
-  zeige(ruhig.matches ? 1 : 0);
-  new IntersectionObserver(([e]) => {
-    if (an || !e.isIntersecting || ruhig.matches) return;
-    an = true;
-    const start = performance.now();
-    const schritt = (jetzt) => {
-      const t = Math.min(1, Math.max(0, (jetzt - start) / 1800));
-      zeige(1 - (1 - t) ** 3);
-      if (t < 1) raf = requestAnimationFrame(schritt);
-    };
-    raf = requestAnimationFrame(schritt);
-  }, { threshold: 1 }).observe(el);
-  const zurueck = () => { cancelAnimationFrame(raf); an = false; zeige(ruhig.matches ? 1 : 0); };
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) zurueck(); }).observe(live);
-  ruhig.addEventListener('change', () => { if (ruhig.matches) zurueck(); });
-}
-lauf($('.ziel'), (f) => {
-  prozent = f * 70;
-  $('.z-prozent').textContent = Math.round(prozent) + ' %';
-  $('.z-ziel i').style.width = prozent + '%';
-  $('.z-karten').textContent = Math.round(f * 14);
-  $('.z-tage').textContent = Math.max(1, Math.round(f * 5));
-});
-live.querySelectorAll('.st').forEach((k) => lauf(k, (f) => {
-  const w = f * k.dataset.ziel;
-  k.querySelector('b').textContent = Math.round(w) + '%';
-  k.querySelector('i').style.width = w + '%';
-}));
+function starte(live) {
+  const $ = (s) => live.querySelector(s);
+  let prozent = 70;
 
-/* Flamme und Qualm, größer mit dem Prozentwert */
-function flamme(cv) {
-  const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true });
-  if (!gl) return;
-  const U = {};
-  function aufbau() {
-    const prog = gl.createProgram();
-    for (const [art, text] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
-      const s = gl.createShader(art);
-      gl.shaderSource(s, text);
-      gl.compileShader(s);
-      gl.attachShader(prog, s);
+  /* Hochzählen: startet, sobald das Teil ganz zu sehen ist (0,95: im gekippten Handy fehlt durch Rundung immer ein Hauch), und beginnt von vorn, wenn das Gerät aus dem Bild war */
+  function lauf(el, zeige) {
+    let raf = 0, an = false;
+    zeige(ruhig.matches ? 1 : 0);
+    new IntersectionObserver(([e]) => {
+      if (an || !e.isIntersecting || ruhig.matches) return;
+      an = true;
+      const start = performance.now();
+      const schritt = (jetzt) => {
+        const t = Math.min(1, Math.max(0, (jetzt - start) / 1800));
+        zeige(1 - (1 - t) ** 3);
+        if (t < 1) raf = requestAnimationFrame(schritt);
+      };
+      raf = requestAnimationFrame(schritt);
+    }, { threshold: 0.95 }).observe(el);
+    const zurueck = () => { cancelAnimationFrame(raf); an = false; zeige(ruhig.matches ? 1 : 0); };
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) zurueck(); }).observe(live);
+    ruhig.addEventListener('change', () => { if (ruhig.matches) zurueck(); });
+  }
+  lauf($('.ziel'), (f) => {
+    prozent = f * 70;
+    $('.z-prozent').textContent = Math.round(prozent) + ' %';
+    $('.z-ziel i').style.width = prozent + '%';
+    $('.z-karten').textContent = Math.round(f * 14);
+    $('.z-tage').textContent = Math.max(1, Math.round(f * 5));
+  });
+  live.querySelectorAll('.st').forEach((k) => lauf(k, (f) => {
+    const w = f * k.dataset.ziel;
+    k.querySelector('b').textContent = Math.round(w) + '%';
+    k.querySelector('i').style.width = w + '%';
+  }));
+
+  /* Flamme und Qualm, größer mit dem Prozentwert */
+  function flamme(cv) {
+    const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true });
+    if (!gl) return;
+    const U = {};
+    function aufbau() {
+      const prog = gl.createProgram();
+      for (const [art, text] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+        const s = gl.createShader(art);
+        gl.shaderSource(s, text);
+        gl.compileShader(s);
+        gl.attachShader(prog, s);
+      }
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const al = gl.getAttribLocation(prog, 'a');
+      gl.enableVertexAttribArray(al);
+      gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+      ['uRes', 'uT', 'uI', 'uF', 'uN'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+      return true;
     }
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const al = gl.getAttribLocation(prog, 'a');
-    gl.enableVertexAttribArray(al);
-    gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uT', 'uI', 'uF', 'uN'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
-    return true;
+    let da = aufbau(), sicht = false, raf = 0, t = Math.random() * 20, cur = prozent / 100, zuletzt = 0, bild = '';
+    const los = () => { if (da && sicht && !raf) { zuletzt = performance.now(); raf = requestAnimationFrame(zeichne); } };
+    function zeichne(jetzt) {
+      raf = 0;
+      if (!da || !sicht) return;
+      raf = requestAnimationFrame(zeichne);
+      const dt = Math.min(0.05, Math.max(0, (jetzt - zuletzt) / 1000));
+      zuletzt = jetzt;
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return;
+      /* so fein wie in der App (Karte 870 breit), auch wenn das Tablet hier kleiner ist */
+      const dpr = Math.min(1.5, devicePixelRatio || 1) * Math.max(1, Math.min(1.5, 870 / w));
+      const still = ruhig.matches;
+      cur = still ? prozent / 100 : cur + (prozent / 100 - cur) * Math.min(1, dt * 4);
+      if (!still) t += dt;
+      const neu = [w, h, dpr, cur].join();
+      if (still && neu === bild) return;
+      bild = neu;
+      const W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      gl.viewport(0, 0, W, H);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(U.uRes, W, H);
+      gl.uniform1f(U.uT, t);
+      gl.uniform1f(U.uI, cur);
+      gl.uniform3fv(U.uF, new Float32Array([W / 2, (-4 * H) / 142.8, H * (0.22 + 0.5 * cur) * 0.9, 0, 0, dpr, 0, 0, dpr]));
+      gl.uniform1i(U.uN, 1);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); da = false; });
+    cv.addEventListener('webglcontextrestored', () => { da = aufbau(); bild = ''; los(); });
+    new IntersectionObserver(([e]) => { sicht = e.isIntersecting; los(); }).observe(cv);
   }
-  let da = aufbau(), sicht = false, raf = 0, t = Math.random() * 20, cur = prozent / 100, zuletzt = 0, bild = '';
-  const los = () => { if (da && sicht && !raf) { zuletzt = performance.now(); raf = requestAnimationFrame(zeichne); } };
-  function zeichne(jetzt) {
-    raf = 0;
-    if (!da || !sicht) return;
-    raf = requestAnimationFrame(zeichne);
-    const dt = Math.min(0.05, Math.max(0, (jetzt - zuletzt) / 1000));
-    zuletzt = jetzt;
-    const w = cv.clientWidth, h = cv.clientHeight;
-    if (!w || !h) return;
-    /* so fein wie in der App (Karte 870 breit), auch wenn das Tablet hier kleiner ist */
-    const dpr = Math.min(1.5, devicePixelRatio || 1) * Math.max(1, Math.min(1.5, 870 / w));
-    const still = ruhig.matches;
-    cur = still ? prozent / 100 : cur + (prozent / 100 - cur) * Math.min(1, dt * 4);
-    if (!still) t += dt;
-    const neu = [w, h, dpr, cur].join();
-    if (still && neu === bild) return;
-    bild = neu;
-    const W = Math.round(w * dpr), H = Math.round(h * dpr);
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    gl.viewport(0, 0, W, H);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(U.uRes, W, H);
-    gl.uniform1f(U.uT, t);
-    gl.uniform1f(U.uI, cur);
-    gl.uniform3fv(U.uF, new Float32Array([W / 2, (-4 * H) / 142.8, H * (0.22 + 0.5 * cur) * 0.9, 0, 0, dpr, 0, 0, dpr]));
-    gl.uniform1i(U.uN, 1);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); da = false; });
-  cv.addEventListener('webglcontextrestored', () => { da = aufbau(); bild = ''; los(); });
-  new IntersectionObserver(([e]) => { sicht = e.isIntersecting; los(); }).observe(cv);
+  flamme($('canvas'));
 }
-flamme($('canvas'));
+document.querySelectorAll('.live').forEach(starte);

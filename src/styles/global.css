@@ -101,6 +101,30 @@ em{font-style:italic;color:var(--acc)}
 .geraete .hy{--b:104px;right:14px;bottom:0;--glas:0}
 .film{position:relative;display:block;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#050506;box-shadow:0 0 0 1px #3A3936,0 30px 60px -18px rgba(0,0,0,.6);width:100%}
 .film>img,.film video{width:100%;height:100%;object-fit:cover}
+/* Startbild des Pro-Videos: --q = 1 px im Film (1920 breit), --p = 1 px im Handy (393 breit, im Film 1,641-fach) */
+.profilm{container-type:inline-size;background:#060505 url(/lp-bilder/pro-licht.webp) 0 100%/cover}
+.profilm .text,.profilm .szene{--q:calc(100cqw/1920)}
+.profilm .text{position:absolute;z-index:1;left:calc(1060*var(--q));top:calc(400*var(--q));color:#F3EEE6}
+.profilm h2{font-size:calc(124*var(--q));line-height:1.02;letter-spacing:-.012em;white-space:nowrap}.profilm h2 em{color:#E0BF85}
+.profilm p{font-size:max(15px,calc(46*var(--q)));line-height:1.4;color:#BDB4A6;margin:calc(28*var(--q)) 0 calc(44*var(--q))}
+.szene{position:absolute;left:0;bottom:0;width:calc(1920*var(--q));height:calc(1080*var(--q));perspective:calc(2600*var(--q))}
+.ph{--p:calc(1.641*var(--q));position:absolute;left:calc(560*var(--q));top:calc(837*var(--q));width:calc(393*var(--p));height:calc(792*var(--p));margin:calc(-396*var(--p)) 0 0 calc(-196.5*var(--p));transform-style:preserve-3d;transform:rotateX(10.5deg) rotateY(21.6deg) rotateZ(-6.2deg)}
+.ph .k,.ph .v{position:absolute;inset:calc(-11*var(--p));border-radius:calc(69*var(--p));background:linear-gradient(100deg,#2b2825,#57504a 22%,#2a2724 50%,#6a6158 80%,#2b2825);transform:translateZ(calc(var(--n)*var(--p)))}
+.ph .v{--n:1;background:linear-gradient(120deg,#8d8378,#3a3632 18%,#26231f 60%,#a3988b)}
+.ph .r{position:absolute;inset:calc(-7.5*var(--p));border-radius:calc(65*var(--p));background:#000;transform:translateZ(calc(1.6*var(--p)))}
+.ph .s{position:absolute;inset:0;border-radius:calc(56*var(--p));overflow:hidden;container-type:normal;background:#0F0F11;transform:translateZ(calc(2.2*var(--p)))}
+.ph .s img{position:absolute;left:0;top:0;width:100%;height:auto}.ph .lage{--p:inherit}
+.ph .ziel{left:calc(16*var(--p));top:calc(188*var(--p));width:calc(361*var(--p))}
+.ph .gl{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 30%,transparent 46%)}
+.ph .in{position:absolute;left:50%;top:calc(12*var(--p));width:calc(118*var(--p));height:calc(34*var(--p));margin-left:calc(-59*var(--p));border-radius:99px;background:#000}
+.ph .z{position:absolute;left:calc(50*var(--p));top:calc(17*var(--p));font:600 calc(17*var(--p))/normal var(--sans);color:#fff}
+.ph .ak{position:absolute;right:calc(30*var(--p));top:calc(19*var(--p));width:calc(72*var(--p));height:calc(16*var(--p))}
+/* Am Handy steht der Text über dem Bild statt daneben */
+@media(max-width:699px){
+  .profilm{aspect-ratio:auto;padding:36px 24px calc(100cqw*.98)}
+  .profilm .text{position:relative;left:0;top:0}.profilm h2{font-size:clamp(46px,14vw,64px)}.profilm p{font-size:17px;margin:12px 0 24px}
+  .profilm .szene{--q:calc(100cqw/924);left:calc(-53*var(--q))}
+}
 .schluss{text-align:center;display:grid;justify-items:center;gap:22px;padding:84px 24px;border-radius:28px;box-shadow:var(--lift);background:radial-gradient(80% 90% at 50% 120%,var(--glanz),transparent 75%),var(--s1)}
 
 /* Seitenkopf der Unterseiten */
