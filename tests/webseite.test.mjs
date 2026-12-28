@@ -277,3 +277,63 @@ browserTest('Handy: das Gerät im Einstieg ragt nicht in den nächsten Abschnitt
   const p = await seite('/lp', { breite: 390, hoehe: 844, ruhig: true });
   assert.notEqual(await p.evaluate(() => getComputedStyle(document.querySelector('.held')).overflowY), 'visible');
 });
+
+/* „Auf jedem Gerät“: Oberfläche läuft an wie beim Öffnen der App */
+const werte = (p) => p.evaluate(() => {
+  const t = (s) => document.querySelector('.live ' + s).textContent.trim(), b = (s) => { const i = document.querySelector('.live ' + s); return Math.round(i.getBoundingClientRect().width / i.parentNode.getBoundingClientRect().width * 100); };
+  return [t('.z-prozent'), t('.z-karten'), t('.z-tage'), b('.z-ziel i'), t('.st1 b'), b('.st1 i'), t('.st2 b'), b('.st2 i')];
+});
+const FERTIG = ['70 %', '14', '5', 70, '20%', 20, '50%', 50];
+const fertig = (p) => p.waitForFunction(() => document.querySelector('.live .z-ziel i').style.width === '70%' && document.querySelector('.live .st2 i').style.width === '50%');
+const hin = (p) => p.evaluate(() => document.querySelector('.tb').scrollIntoView({ block: 'center' }));
+
+browserTest('Auf jedem Gerät: Zahlen und Balken laufen beim Hinscrollen hoch, bei jedem neuen Hinscrollen wieder', async () => {
+  for (const [breite, hoehe] of [[390, 844], [1024, 768], [1440, 900]]) {
+    const p = await seite('/lp', { breite, hoehe });
+    const NULL = ['0 %', '0', '1', 0, '0%', 0, '0%', 0];
+    assert.deepEqual(await werte(p), NULL, `${breite} vorher`);
+    for (let i = 0; i < 2; i++) {
+      await hin(p);
+      await p.waitForFunction(() => { const n = parseInt(document.querySelector('.live .z-prozent').textContent, 10); return n > 5 && n < 68; });
+      await fertig(p);
+      assert.deepEqual(await werte(p), FERTIG, String(breite));
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.waitForFunction(() => document.querySelector('.live .z-prozent').textContent === '0 %');
+    }
+    assert.deepEqual(p.fehler, []);
+    await p.context().close();
+  }
+});
+
+browserTest('Auf jedem Gerät: die Flamme ist da und bewegt sich, mit „Bewegung reduzieren“ steht sie still', async () => {
+  for (const ruhig of [false, true]) {
+    const p = await seite('/lp', { breite: 1024, hoehe: 768, ruhig });
+    await hin(p);
+    await fertig(p);
+    assert.deepEqual(await werte(p), FERTIG);
+    await p.waitForTimeout(700);
+    const k = await p.locator('.live canvas').boundingBox(), clip = { x: k.x + k.width / 2 - 25, y: k.y + k.height * 0.4, width: 50, height: k.height * 0.6 };
+    const a = await p.screenshot({ clip });
+    await p.waitForTimeout(300);
+    const b = await p.screenshot({ clip });
+    assert.equal(a.equals(b), ruhig, `ruhig: ${ruhig}`);
+    /* orange Bildpunkte: die Flamme ist wirklich gezeichnet */
+    const orange = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }), x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data; let n = 0; for (let j = 0; j < d.length; j += 4) if (d[j] > 200 && d[j + 1] > 70 && d[j + 2] < 120) n++; return n; }, b.toString('base64'));
+    assert.ok(orange > 60, `${orange} orange Bildpunkte`);
+    await p.context().close();
+  }
+});
+
+test('Auf jedem Gerät: ohne JavaScript stehen die fertigen Werte da', () => {
+  const live = html('/lp').match(/<div class="live"[\s\S]*?<canvas/)[0] + html('/lp').split('<div class="live"')[1];
+  for (const w of ['70 %', '>14<', '>5<', '20%', '50%']) assert.ok(live.includes(w), w);
+});
+
+browserTest('Auf jedem Gerät: das Handy davor verdeckt das Tagesziel nicht', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], [600, 900], ...GROSS]) {
+    await p.setViewportSize({ width, height });
+    const luft = await p.evaluate(() => { const h = document.querySelector('.geraete .hy').getBoundingClientRect(); return h.top - h.width * 11 / 390 - document.querySelector('.live .fuss').getBoundingClientRect().bottom; });
+    assert.ok(luft >= 4, `${width}: ${luft}`);
+  }
+});

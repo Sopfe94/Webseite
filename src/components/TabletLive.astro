@@ -1,0 +1,16 @@
+---
+import Bild from './Bild.astro';
+/* Startseite der App im Tablet, deren Tagesziel, Balken und Flamme beim Hinscrollen anlaufen (scripts/live.js).
+   Das Bild ist eine Aufnahme der App (1180 x 820) ohne diese Teile, sie liegen als echte Elemente genau an ihrer Stelle. */
+const { alt } = Astro.props;
+---
+<div class="tb"><div class="live"><Bild name="t-start-leer" alt={alt} /><div class="lage" aria-hidden="true">
+  <div class="ziel"><canvas></canvas>
+    <div class="kopfz"><span class="titel">Dein Tagesziel</span><span class="z-prozent">70 %</span></div>
+    <div class="z-ziel"><i style="width:70%"></i></div>
+    <div class="fuss"><span class="menge"><b class="z-karten">14</b><span>/ <em>20</em> Karten</span></span><span class="folge"><b class="z-tage">5</b><span>Tage in Folge</span></span></div>
+  </div>
+  <div class="st st1" data-ziel="20"><b>20%</b><span><i style="width:20%"></i></span></div>
+  <div class="st st2" data-ziel="50"><b>50%</b><span><i style="width:50%"></i></span></div>
+</div></div></div>
+<script>import '../scripts/live.js';</script>
