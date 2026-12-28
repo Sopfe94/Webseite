@@ -64,7 +64,12 @@ em{font-style:italic;color:var(--acc)}
 /* Übersicht */
 /* Einstieg: --f = Breite des vorderen Handys. Größe und Abstand richten sich nach dem Platz: links, rechts und oben ganz im Bild, unten läuft es aus dem Bereich */
 .held{position:relative;overflow:hidden;--f:min(59vw,330px);--ab:.5}
-.held::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 46% at 100% 92%,var(--glanz),transparent 72%),radial-gradient(60% 34% at 0% 72%,var(--glanz2),transparent 74%)}
+.held::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 46% at 100% 92%,var(--glanz),transparent 72%),radial-gradient(60% 34% at 0% 72%,var(--glanz2),transparent 74%);-webkit-mask:linear-gradient(#000 50%,transparent 97%);mask:linear-gradient(#000 50%,transparent 97%)}
+/* Abschluss unter den Handys: gerade goldene Linie, am Computer am hellsten unter den Handys */
+.held::after{content:"";position:absolute;inset:auto 0 0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(212,180,122,.5) 20%,#F0DDB4 50%,rgba(212,180,122,.5) 80%,transparent)}
+/* Startseite 2: statt der Linie laufen Handys und Schein weich in den Hintergrund aus */
+.held.aus::before{-webkit-mask:none;mask:none}.held.aus .text{position:relative;z-index:3}
+.held.aus::after{z-index:2;height:min(40%,260px);pointer-events:none;background:linear-gradient(rgba(15,15,17,0),rgba(15,15,17,.1) 18%,rgba(15,15,17,.34) 38%,rgba(15,15,17,.66) 58%,rgba(15,15,17,.9) 78%,#0F0F11 94%)}
 .held .w{position:relative}.held .text{padding-top:34px}
 .held .lede{margin-top:20px}.taten{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .held .buehne{position:relative;height:calc(var(--f)*2.05);margin-top:44px;perspective:1500px}
@@ -222,6 +227,7 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   /* --sp = rechte Spalte, --frei = Platz von ihr bis zum Bildschirmrand. Reicht er nicht, rücken die Handys bis 64 px nach links, erst danach werden sie kleiner */
   .held{--sp:calc((min(100vw,var(--breite)) - 2*var(--rand) - 20px)/2.02);--frei:calc(var(--sp) + var(--rand) + max(0px,100vw - var(--breite))/2);--e:min(1px,(var(--frei) + 64px)/639);--x:min(0px,var(--frei) - 639*var(--e))}
   .held::before{background:radial-gradient(56% 90% at 100% 88%,var(--glanz),transparent 74%)}
+  .held::after{background:linear-gradient(90deg,transparent 4%,rgba(212,180,122,.5) 34%,#F0DDB4 66%,rgba(212,180,122,.5) 82%,transparent 98%)}
   .held .w{min-height:calc(730*var(--e))}.held .text{padding:20px 0 60px}.held .buehne{height:calc(730*var(--e));margin:0}
   .held .hy.v{left:calc(32.08*var(--e) + var(--x));margin:0;top:calc(52*var(--e))}.held .hy.h{--b:calc(292*var(--e));left:calc(299.4*var(--e) + var(--x));margin:0;top:calc(170*var(--e))}
   .kpf.zwei{grid-template-columns:1fr 1fr;align-items:end;gap:60px}

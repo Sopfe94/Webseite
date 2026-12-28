@@ -1,0 +1,40 @@
+---
+/* Inhalt der Startseite. aus: Handys laufen unten weich aus (Startseite 2), sonst goldene Linie */
+import Lp from '../layouts/Lp.astro';
+import Handy from './Handy.astro';
+import TabletLive from './TabletLive.astro';
+import Play from './Play.astro';
+import Schluss from './Schluss.astro';
+
+const DREI = [
+  ['editor', 'Karteikarten', 'Stapel anlegen, Karten frei gestalten und den Fortschritt immer im Blick behalten.', 'karteikarten'],
+  ['kalender', 'Kalender und Lernempfehlungen', 'Klausuren eintragen und sehen, welche Stapel sich jetzt lohnen.', 'kalender'],
+  ['gruppe', 'Netzwerk', 'Freunde, Gruppen, Chat und Duelle: Lernen muss nicht allein passieren.', 'gruppen'],
+];
+const { titel = 'Lernpuls – Smart lernen', aus = false } = Astro.props;
+---
+<Lp title={titel} description="Lernpuls verbindet deine Karteikarten mit deinen Unterlagen, deinen nächsten Klausuren und deinen Freunden.">
+  <section class:list={['held', { aus }]}><div class="w">
+    <div class="text"><h1>Karteikarten, Lernempfehlungen und Lerngruppen <em>an einem Ort.</em></h1><p class="lede">Lernpuls verbindet deine Karteikarten mit deinen Unterlagen, deinen nächsten Klausuren und deinen Freunden.</p><div class="taten"><a class="btn" href="/lernpuls">Jetzt loslegen</a><a class="btn still" href="/lp/funktionen">Alle Funktionen</a></div></div>
+    <div class="buehne"><Handy bild="gruppe" klasse="h" alt="Eine Gruppe in Lernpuls" /><Handy bild="start" klasse="v" alt="Die Startseite von Lernpuls" /></div>
+  </div></section>
+
+  <section class="teil"><div class="w">
+    <div class="kpf"><h2>Von der Karte <em>bis zur Klausur.</em></h2></div>
+    <ul class="drei">{DREI.map(([bild, titel, text, ziel]) => (
+      <li><div class="kachel"><Handy bild={bild} /></div><div class="t"><h3>{titel}</h3><p>{text}</p><a class="mehr" href={`/lp/funktionen#${ziel}`} aria-label={`Mehr dazu: ${titel}`}>Mehr dazu →</a></div></li>
+    ))}</ul>
+    <div class="punkte" aria-hidden="true"><i class="an"></i><i></i><i></i></div>
+  </div></section>
+
+  <section class="teil"><div class="w">
+    <div class="kpf zwei"><h2>Auf jedem <em>Gerät.</em></h2><p class="lede">Am Handy, am Tablet und am Computer. Direkt im Browser oder als App auf dem Homescreen.</p></div>
+    <div class="geraete"><TabletLive alt="Lernpuls auf dem Tablet" /><Handy bild="lernen" alt="Lernpuls auf dem Handy" /></div>
+  </div></section>
+
+  <section class="teil"><div class="w">
+    <div class="kpf zwei"><h2>Lernpuls <em>Pro</em></h2><p class="lede">Mehr Werkzeuge. Mehr Platz. Mehr Lernen.</p></div>
+    <a class="film" href="/lp/preise" aria-label="Zum Video über Lernpuls Pro"><img src="/lp-bilder/pro-video.webp" alt="" loading="lazy" /><Play /></a>
+  </div></section>
+  <Schluss />
+</Lp>
