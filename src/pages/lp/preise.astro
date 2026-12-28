@@ -1,77 +1,27 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lp from '../../layouts/Lp.astro';
+import SeitenKopf from '../../components/SeitenKopf.astro';
+import Play from '../../components/Play.astro';
+import Krone from '../../components/Krone.astro';
+import { TARIFE } from '../../data/lp.js';
 ---
-<BaseLayout
-  title="Preise – Lernpuls"
-  description="Lernpuls Preise: Kostenlos nutzbar, Pro-Version ab September 2026."
-  lpNav
-  activePath="/lp/preise"
->
-  <div class="container">
-    <header class="page-head">
-      <p class="eyebrow">PREISE</p>
-      <h1>Kostenlos starten. <span class="accent">Pro folgt.</span></h1>
-    </header>
+<Lp title="Preise – Lernpuls" description="Lernpuls ist kostenlos nutzbar. Lernpuls Pro bietet mehr Werkzeuge, mehr Platz und KI-Klausuren ohne Limit.">
+  <div class="w">
+    <SeitenKopf titel="Kostenlos starten. *Mehr mit Pro.*" />
+    <div class="film" id="profilm"><video preload="none" playsinline poster="/lp-bilder/pro-video.webp" src="/pro-video.mp4" aria-label="Video: die Vorteile von Lernpuls Pro"></video><button type="button" aria-label="Video abspielen" style="position:absolute;inset:0;width:100%"><Play /></button></div>
 
-    <section class="plans">
-      <div class="card plan">
-        <span class="badge">Verfügbar</span>
-        <h2>Kostenlos</h2>
-        <p class="price">0&nbsp;€</p>
-        <ul>
-          <li>Karteikarten-Verwaltung</li>
-          <li>Arbeiten &amp; Lernempfehlungen</li>
-          <li>Learnspace (Lerngruppen, Chat)</li>
-        </ul>
-        <a class="btn btn-primary btn-lg" href="/lernpuls">Jetzt loslegen</a>
-      </div>
+    <section class="teil" style="padding-top:64px"><div class="plaene">
+      <div class="plan"><h2>Kostenlos</h2><p class="preis">0 €</p><ul><li>Karteikarten, Stapel und Ordner</li><li>Kalender und Lernempfehlungen</li><li>Unterlagen in deinem Google Drive</li><li>Netzwerk mit Gruppe, Chat und Duellen</li><li>Fünf KI-Klausuren im Monat</li></ul><a class="btn" href="/lernpuls">Jetzt loslegen</a></div>
+      <div class="plan"><h2>Lernpuls <em>Pro</em></h2><p class="preis txt">Preis folgt</p><ul><li>Alles aus Kostenlos</li><li>Alle Werkzeuge im Editor</li><li>Beliebig viele Gruppen, doppelt so viel Platz</li><li>Ordner auch ohne Internet lesen</li><li>KI-Klausuren ohne Limit</li></ul><a class="btn still" href="/lp/kontakt">Pro anfragen</a></div>
+    </div></section>
 
-      <div class="card plan plan-pro">
-        <span class="badge">Ab September 2026</span>
-        <h2>Lernpuls <span class="grad">Pro</span></h2>
-        <p class="price">Preis folgt</p>
-        <p class="pro-note">
-          Die genauen Pro-Funktionen stehen noch nicht final fest – sie werden hier ergänzt,
-          sobald es so weit ist.
-        </p>
-        <a class="btn btn-outline btn-lg" href="/lp/kontakt">Frag mich danach</a>
-      </div>
+    <section class="teil letzt" style="padding-top:72px">
+      <h2>Tarife im <em>Vergleich</em></h2>
+      <table class="tab"><thead><tr><td></td><th scope="col">Ohne Pro</th><th scope="col">Pro</th></tr></thead><tbody>{TARIFE.map(([zeichen, name, ohne, mit]) => (
+        <tr><th scope="row"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d={zeichen} /></svg>{name}</span></th><td>{ohne || <i class="nein" role="img" aria-label="nicht inklusive"></i>}</td><td>{mit}</td></tr>
+      ))}</tbody></table>
+      <p class="klein">Im Editor zusätzlich: PDF verknüpfen, Schriftarten, Markieren, Aufzählungen, Bildform, Freistellen, Drehen und Hintergrund.</p>
+      <div class="beta"><Krone /><div><b>In der Beta-Phase kostenlos</b><span>Den Pro-Zugang schalten wir dir persönlich frei.</span></div></div>
     </section>
   </div>
-</BaseLayout>
-
-<style>
-  .page-head { position: relative; z-index: 1; padding: var(--space-10) 0 var(--space-8); max-width: 50ch; }
-  .page-head h1 { font-size: clamp(28px, 4vw, var(--text-3xl)); margin-top: var(--space-3); }
-
-  .plans {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-6);
-    padding-bottom: var(--space-16);
-    max-width: 760px;
-  }
-  .plan { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
-  .plan h2 { font-size: var(--text-xl); margin-top: var(--space-2); }
-  .plan .price { font-size: var(--text-3xl); font-weight: var(--fw-semibold); margin: 0; }
-  .plan ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-  .plan li {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    padding-left: var(--space-5);
-    position: relative;
-  }
-  .plan li::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 8px;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--gradient-brand);
-  }
-  .plan-pro { opacity: 0.85; border-color: rgba(124, 58, 237, 0.35); }
-  .pro-note { font-size: var(--text-sm); color: var(--text-muted); line-height: var(--lh-relaxed); }
-  .plan .btn { margin-top: auto; }
-</style>
+</Lp>

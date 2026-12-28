@@ -1,0 +1,109 @@
+---
+import '../styles/global.css';
+
+/* Gemeinsamer Rahmen aller Seiten: Kopfdaten, Hell/Dunkel, Code-Sperre */
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0F0F11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F5F1E9" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/images/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <!-- Vor dem ersten Zeichnen: Hell oder Dunkel nach Gerät, Sperre öffnen, wenn der Code schon eingegeben wurde -->
+    <script is:inline>
+      (function () {
+        var html = document.documentElement;
+        var hell = matchMedia('(prefers-color-scheme: light)');
+        function modus() { html.classList.toggle('hell', hell.matches); }
+        modus();
+        hell.addEventListener('change', modus);
+        try {
+          if (localStorage.getItem('ga_site_unlocked') === '1') html.classList.add('gate-unlocked');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="gated">
+    <div class="sperre" id="site-gate-overlay">
+      <div>
+        <p>Groß Apps</p>
+        <p class="titel">Die Webseite ist im Aufbau.</p>
+        <p>Bitte Code eingeben, um fortzufahren.</p>
+        <input type="password" id="site-gate-input" placeholder="Code" aria-label="Code" autocomplete="off" inputmode="numeric" />
+        <button class="btn" id="site-gate-btn" type="button">Entsperren</button>
+        <p class="fehler" id="site-gate-error" role="alert"></p>
+      </div>
+    </div>
+    <script is:inline>
+      (function () {
+        var CODE_HASH = 'b87a5db8584719141703f18d472cb63faff0e196afaa8fc1eaaa142652cfe37b';
+        var FALLBACK_HASH = 604799945;
+        function simpleHash(text) {
+          var h = 0;
+          for (var i = 0; i < text.length; i++) {
+            h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+          }
+          return h;
+        }
+        function normalize(text) {
+          return text.replace(/[^0-9]/g, '');
+        }
+        function setUnlocked() {
+          try { localStorage.setItem('ga_site_unlocked', '1'); } catch (e) {}
+          document.body.classList.remove('gated');
+          document.documentElement.classList.add('gate-unlocked');
+        }
+        async function unlock() {
+          var input = document.getElementById('site-gate-input');
+          var error = document.getElementById('site-gate-error');
+          var value = normalize(input.value);
+          try {
+            if (!window.crypto || !window.crypto.subtle) throw new Error('no-subtle');
+            var data = new TextEncoder().encode(value);
+            var digest = await crypto.subtle.digest('SHA-256', data);
+            var hash = Array.from(new Uint8Array(digest)).map(function (b) {
+              return ('0' + b.toString(16)).slice(-2);
+            }).join('');
+            if (hash === CODE_HASH) {
+              setUnlocked();
+              error.textContent = '';
+            } else {
+              error.textContent = 'Falscher Code.';
+              input.value = '';
+              input.focus();
+            }
+          } catch (e) {
+            if (simpleHash(value) === FALLBACK_HASH) {
+              setUnlocked();
+              error.textContent = '';
+            } else {
+              error.textContent = 'Falscher Code.';
+              input.value = '';
+              input.focus();
+            }
+          }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          var btn = document.getElementById('site-gate-btn');
+          var input = document.getElementById('site-gate-input');
+          if (btn) btn.addEventListener('click', unlock);
+          if (input) input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') unlock();
+          });
+        });
+      })();
+    </script>
+
+    <slot />
+  </body>
+</html>

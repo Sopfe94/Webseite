@@ -1,0 +1,5 @@
+---
+import Bild from './Bild.astro';
+const { bild, alt } = Astro.props;
+---
+<div class="tb"><Bild name={'t-' + bild} alt={alt} /></div>

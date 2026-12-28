@@ -1,0 +1,11 @@
+---
+import Handy from './Handy.astro';
+import Play from './Play.astro';
+import { kursiv } from '../data/lp.js';
+/* Platzhalter für ein Video im Stil des Pro-Videos. Antippen spielt eine kurze Bewegung (scripts/lp.js) */
+const { video: v, name } = Astro.props;
+const mitte = v.l === 'u' ? 50 : v.h.reduce((s, x) => s + x[1], 0) / v.h.length;
+---
+<div class:list={['vp', v.l]} style={`--px:${mitte}`}><div class="sz">{v.h.map((h) => (
+  <Handy bild={h[0]} klasse="dunkel" nurDunkel style={`--x:${h[1]};--y:${h[2]};--k:${h[3]};--rx:${h[4]}deg;--ry:${h[5]}deg;--rz:${h[6]}deg`} />
+))}<div class="tt">{v.z.map((z) => <span set:html={kursiv(z)} />)}{v.u && <small>{v.u}</small>}</div></div><span class="marke">Platzhalter</span><button type="button" aria-label={`Platzhalter abspielen: ${name}`}><Play /></button></div>

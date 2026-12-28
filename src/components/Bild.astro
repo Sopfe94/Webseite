@@ -1,0 +1,7 @@
+---
+/* Bild der App in Dunkel und Hell. nurDunkel: im Video-Platzhalter immer dunkel */
+const { name, alt = '', nurDunkel = false } = Astro.props;
+const [width, height] = name[0] === 'h' ? [640, 1385] : [1440, 1001];
+const src = (m) => `/lp-bilder/${name}-${m}.webp`;
+---
+<img class={nurDunkel ? undefined : 'nd'} src={src('dunkel')} alt={alt} width={width} height={height} loading="lazy" />{!nurDunkel && <img class="nh" src={src('hell')} alt={alt} width={width} height={height} loading="lazy" />}

@@ -1,0 +1,30 @@
+---
+import Grund from './Grund.astro';
+import Logo from '../components/Logo.astro';
+import { SEITEN } from '../data/lp.js';
+
+/* Lernpuls-Seiten mit Kopf, Menü und Fuß */
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const hier = Astro.url.pathname.replace(/(\.html|\/)$/, '');
+---
+<Grund title={title} description={description}>
+  <header class="kopf" id="kopf"><div class="w">
+    <Logo />
+    <nav class="reihe" aria-label="Seiten">{SEITEN.map(([href, name]) => <a href={href} aria-current={href === hier ? 'page' : undefined}>{name}</a>)}</nav>
+    <a class="btn klein" href="/lernpuls">Login</a>
+    <button class="menue" type="button" id="menue" aria-expanded="false" aria-controls="blatt" aria-label="Menü öffnen"><i></i><i></i><i></i></button>
+  </div>
+  <div class="blatt" id="blatt"><nav aria-label="Menü">{SEITEN.map(([href, name]) => <a href={href} aria-current={href === hier ? 'page' : undefined}>{name}</a>)}</nav><div class="fuss2"><a class="btn" href="/lernpuls">Jetzt loslegen</a><p><a href="/">Alle Apps</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></p></div></div>
+  </header>
+  <main><slot /></main>
+  <footer><div class="w">
+    <Logo />
+    <ul>{SEITEN.map(([href, name]) => <li><a href={href}>{name}</a></li>)}</ul>
+    <div class="recht"><span>© 2026 Groß Apps</span><a href="/">Alle Apps</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></div>
+  </div></footer>
+  <script>import '../scripts/lp.js';</script>
+</Grund>

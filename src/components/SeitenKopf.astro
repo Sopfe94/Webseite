@@ -1,0 +1,5 @@
+---
+import { kursiv } from '../data/lp.js';
+const { titel } = Astro.props;
+---
+<header class="sk"><h1 set:html={kursiv(titel)} />{Astro.slots.has('default') && <p class="lede"><slot /></p>}</header>
