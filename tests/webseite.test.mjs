@@ -118,6 +118,45 @@ browserTest('keine Seite ist breiter als der Bildschirm, keine Fehler, Hell und 
   }
 });
 
+/* [Breite, Höhe]: iPad mini, iPad, iPad Air, iPad Pro hoch und quer, Laptops, große Bildschirme */
+const GROSS = [[700, 1000], [744, 1133], [768, 1024], [820, 1180], [834, 1194], [999, 1200], [1000, 700], [1024, 768], [1024, 1366], [1133, 744], [1180, 820], [1194, 834], [1280, 720], [1366, 1024], [1440, 900], [1500, 900], [1920, 1080], [2560, 1300]];
+
+browserTest('Tablet und Desktop: beide Handys der Startseite sind immer ganz zu sehen', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of GROSS) {
+    await p.setViewportSize({ width, height });
+    const r = await p.evaluate(() => {
+      const held = document.querySelector('.held').getBoundingClientRect(), text = document.querySelector('.held .text').getBoundingClientRect();
+      return [...document.querySelectorAll('.held .hy')].map((e) => {
+        const b = e.getBoundingClientRect(), rand = b.width * 0.04;
+        return { links: b.left - rand >= 0, rechts: b.right + rand <= document.documentElement.clientWidth, unten: b.bottom + rand <= held.bottom, frei: innerWidth < 1000 ? b.top > text.bottom : b.left > document.querySelector('.held .taten').getBoundingClientRect().left + 300 };
+      });
+    });
+    for (const h of r) assert.deepEqual(h, { links: true, rechts: true, unten: true, frei: true }, `${width}x${height}`);
+    /* quer und am Desktop steht der ganze Einstieg auf dem ersten Bildschirm */
+    if (width >= 1000 && height >= 740) assert.ok(await p.evaluate(() => Math.max(...[...document.querySelectorAll('.held .hy')].map((e) => e.getBoundingClientRect().bottom)) <= innerHeight), `${width}x${height} passt nicht auf den Bildschirm`);
+  }
+});
+
+browserTest('Tablet und Desktop: Handys der Screenshots stehen im Seitenrand und berühren sich nicht', async () => {
+  const p = await seite('/lp/screenshots', { ruhig: true });
+  for (const [width, height] of GROSS) {
+    await p.setViewportSize({ width, height });
+    const [min, luecke, rand] = await p.evaluate(() => {
+      const w = document.querySelector('main .w'), c = getComputedStyle(w), b = [...document.querySelectorAll('.galerie.handy .hy')].map((e) => { const r = e.getBoundingClientRect(), g = r.width * 11 / 390; return { l: r.left - g, r: r.right + g, t: r.top }; });
+      const paare = b.slice(1).map((x, i) => [b[i], x]).filter(([a, x]) => a.t === x.t);
+      return [Math.min(...b.map((x) => x.l)), Math.min(...paare.map(([a, x]) => x.l - a.r)), w.getBoundingClientRect().left + parseFloat(c.paddingLeft)];
+    });
+    assert.ok(min >= rand - 1, `${width}: ragt ${rand - min}px über den Rand`);
+    assert.ok(luecke >= 20, `${width}: nur ${luecke}px Abstand`);
+  }
+});
+
+browserTest('Desktop: große Bildschirme werden genutzt', async () => {
+  const p = await seite('/lp/funktionen', { breite: 1920, hoehe: 1080 });
+  assert.ok(await p.evaluate(() => document.querySelector('main .fn').getBoundingClientRect().width) >= 1300);
+});
+
 browserTest('Alle Apps: kein Name ragt über seine Karte hinaus', async () => {
   for (const breite of [390, 820, 1024, 1310]) {
     const p = await seite('/', { breite });
@@ -224,4 +263,12 @@ browserTest('mit „Bewegung reduzieren“ verschwindet der Play-Knopf nicht', a
   const p = await seite('/lp/funktionen', { ruhig: true });
   await p.locator('.vp button').first().click();
   assert.equal(await p.locator('.vp .play').first().evaluate((e) => getComputedStyle(e).opacity), '1');
+});
+
+browserTest('Desktop und Tablet: Schatten der Handys wird unten nicht abgeschnitten', async () => {
+  for (const [breite, hoehe] of [[820, 1180], [1366, 1024], [1920, 1080]]) {
+    const p = await seite('/lp', { breite, hoehe, ruhig: true });
+    const s = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.held')); return [c.overflowX, c.overflowY]; });
+    assert.deepEqual(s, ['clip', 'visible'], `${breite}`);
+  }
 });
