@@ -10,5 +10,8 @@
   },
   "dependencies": {
     "astro": "^4.16.0"
+  },
+  "overrides": {
+    "sharp@<0.35.5": "0.35.5"
   }
 }
