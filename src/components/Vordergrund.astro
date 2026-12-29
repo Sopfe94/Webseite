@@ -1,0 +1,13 @@
+---
+import Handy from './Handy.astro';
+/* Drei Handys als Gruppe, das gewählte Thema steht vorne (scripts/lp.js). themen: [Bild, Titel, Text, Sprungmarke] */
+const { themen } = Astro.props;
+---
+<div class="vorn">
+  <div class="spalte"><slot />
+    <ul class="liste">{themen.map(([, titel, text, ziel], i) => (
+      <li class:list={[{ an: !i }]}><h3><button type="button" aria-expanded={String(!i)}>{titel}</button></h3><div class="auf"><div><p>{text}</p><a class="mehr" href={`/lp/funktionen#${ziel}`} aria-label={`Mehr dazu: ${titel}`}>Mehr dazu →</a></div></div></li>
+    ))}</ul>
+  </div>
+  <div class="gruppe3">{themen.map(([bild, titel], i) => <div class="pl" data-p={i}><Handy bild={bild} alt={`${titel} in Lernpuls`} /></div>)}</div>
+</div>

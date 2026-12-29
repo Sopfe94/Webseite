@@ -447,3 +447,41 @@ browserTest('Lernpuls Pro: läuft bei jeder Breite an', async () => {
     await p.waitForFunction(() => parseInt(document.querySelector('.profilm .z-prozent').textContent, 10) > 0, null, { timeout: 4000 }).catch(() => assert.fail(`${width}: läuft nicht an`));
   }
 });
+
+/* „Von der Karte bis zur Klausur“: Handys als Gruppe ohne Card, das gewählte Thema steht vorne */
+browserTest('Vordergrund: Thema oder Handy antippen holt es nach vorne, genau ein Text ist offen', async () => {
+  for (const [breite, hoehe] of [[390, 844], [820, 1180], [1440, 900]]) {
+    const p = await seite('/lp', { breite, hoehe, ruhig: true });
+    const stand = () => p.evaluate(() => {
+      const v = document.querySelector('.vorn'), li = [...v.querySelectorAll('.liste li')], pl = [...v.querySelectorAll('.pl')];
+      const mitte = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+      const v0 = pl.findIndex((e) => e.dataset.p === '0'); pl[v0].scrollIntoView({ block: 'center', behavior: 'instant' });
+      return { offen: li.map((l) => l.querySelector('p').checkVisibility({ visibilityProperty: true })), knopf: li.map((l) => l.querySelector('button').getAttribute('aria-expanded')), vorne: v0, oben: pl.findIndex((e) => e.contains(document.elementFromPoint(...mitte(pl[v0])))) };
+    });
+    const soll = (n) => ({ offen: [0, 1, 2].map((i) => i === n), knopf: [0, 1, 2].map((i) => String(i === n)), vorne: n, oben: n });
+    assert.deepEqual(await stand(), soll(0), String(breite));
+    await p.locator('.vorn .liste button').nth(1).click();
+    assert.deepEqual(await stand(), soll(1), String(breite));
+    /* das rechte Handy hinten am sichtbaren Rand antippen */
+    const r = await p.locator('.vorn .pl[data-p="1"] .hy').boundingBox();
+    await p.mouse.click(Math.min(r.x + r.width - 14, breite - 6), r.y + r.height / 2);
+    assert.deepEqual(await stand(), soll(2), String(breite));
+    assert.deepEqual(p.fehler, []);
+    await p.context().close();
+  }
+});
+
+browserTest('Vordergrund: Handys ganz im Bild, ohne Card, Text frei', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], [600, 900], [699, 900], ...GROSS]) {
+    await p.setViewportSize({ width, height });
+    const r = await p.evaluate(() => {
+      const v = document.querySelector('.vorn'), k = (e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom }; }, hy = [...v.querySelectorAll('.pl')].map(k);
+      return { kachel: !!document.querySelector('.kachel'), links: Math.min(...hy.map((h) => h.left)), rechts: Math.max(...hy.map((h) => h.right)), oben: Math.min(...hy.map((h) => h.top)), unten: Math.max(...hy.map((h) => h.bottom)), h2: k(v.querySelector('h2')), liste: k(v.querySelector('.liste')), b: v.querySelector('.hy').offsetWidth, knopf: Math.min(...[...v.querySelectorAll('.liste button')].map((b) => b.offsetHeight)) };
+    });
+    const m = `${width}: ${JSON.stringify(r)}`;
+    assert.ok(!r.kachel && r.links >= 0 && r.rechts <= width && r.knopf >= 44 && r.b >= 165, m);
+    if (width < 700) assert.ok(r.h2.bottom < r.oben - r.b * 0.03 && r.unten + r.b * 0.03 < r.liste.top, m);
+    else assert.ok(r.liste.right < r.links - r.b * 0.03, m);
+  }
+});

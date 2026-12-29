@@ -3,6 +3,7 @@ import Lp from '../../layouts/Lp.astro';
 import Handy from '../../components/Handy.astro';
 import TabletLive from '../../components/TabletLive.astro';
 import ProStart from '../../components/ProStart.astro';
+import Vordergrund from '../../components/Vordergrund.astro';
 import Schluss from '../../components/Schluss.astro';
 
 const DREI = [
@@ -18,11 +19,7 @@ const DREI = [
   </div></section>
 
   <section class="teil"><div class="w">
-    <div class="kpf"><h2>Von der Karte <em>bis zur Klausur.</em></h2></div>
-    <ul class="drei">{DREI.map(([bild, titel, text, ziel]) => (
-      <li><div class="kachel"><Handy bild={bild} /></div><div class="t"><h3>{titel}</h3><p>{text}</p><a class="mehr" href={`/lp/funktionen#${ziel}`} aria-label={`Mehr dazu: ${titel}`}>Mehr dazu →</a></div></li>
-    ))}</ul>
-    <div class="punkte" aria-hidden="true"><i class="an"></i><i></i><i></i></div>
+    <Vordergrund themen={DREI}><div class="kpf"><h2>Von der Karte <em>bis zur Klausur.</em></h2></div></Vordergrund>
   </div></section>
 
   <section class="teil"><div class="w">

@@ -74,13 +74,24 @@ em{font-style:italic;color:var(--acc)}
 .held .hy.h{--b:calc(var(--f)*.88);top:calc(var(--f)*.36);margin-left:calc(var(--l) + var(--f)*var(--ab));transform:rotateX(6deg) rotateY(-18deg) rotateZ(7deg)}
 .teil{padding:88px 0 0}.teil.letzt{padding-bottom:100px}
 .kpf{display:grid;gap:14px;margin-bottom:32px}
-.drei{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--rand)*-1);padding:2px var(--rand)}
-.drei::-webkit-scrollbar{display:none}
-.drei li{flex:0 0 84%;scroll-snap-align:center;display:grid;grid-template-rows:auto 1fr}
-.kachel{position:relative;height:330px;border-radius:28px;overflow:hidden;box-shadow:var(--lift);background:radial-gradient(90% 60% at 100% 100%,var(--glanz),transparent 75%),var(--s1)}
-.kachel .hy{--b:216px;left:50%;top:44px;margin-left:-108px}
-.drei .t{padding:20px 4px 0}.drei p{color:var(--tx2);margin:8px 0 6px;font-size:16px}
-.punkte{display:flex;justify-content:center;gap:8px;margin-top:18px}.punkte i{width:6px;height:6px;border-radius:50%;background:var(--edge2)}.punkte i.an{background:var(--acc)}
+/* Von der Karte bis zur Klausur: drei Handys als Gruppe, das gewählte Thema steht vorne */
+.vorn{display:grid;gap:34px}
+.gruppe3{position:relative;--b:min(54vw,210px);height:calc(var(--b)*2.36);perspective:1500px;order:-1;isolation:isolate}
+.vorn .kpf{margin-bottom:18px}
+.gruppe3 .pl{position:absolute;left:50%;top:50%;width:var(--b);height:calc(var(--b)*2.277);margin:calc(var(--b)*-1.1385) 0 0 calc(var(--b)/-2);transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .8s;transform-style:preserve-3d;cursor:pointer}
+.gruppe3 .pl .hy{left:0;top:0}
+.gruppe3 .pl[data-p="0"]{transform:translateZ(0);z-index:3;cursor:default}
+.gruppe3 .pl[data-p="1"]{transform:translate3d(calc(var(--b)*.56),0,-260px) rotateY(-22deg);filter:brightness(.55);z-index:2}
+.gruppe3 .pl[data-p="2"]{transform:translate3d(calc(var(--b)*-.56),0,-260px) rotateY(22deg);filter:brightness(.55);z-index:1}
+.liste li{border-top:1px solid var(--edge)}.liste li:last-child{border-bottom:1px solid var(--edge)}
+.liste h3 button{width:100%;text-align:left;font:inherit;letter-spacing:inherit;min-height:64px;padding:14px 0;color:var(--tx2);transition:color .3s}
+.liste h3{font-size:27px}.liste .an h3 button{color:var(--acc)}.liste button:hover{color:var(--tx)}
+.auf{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s}.auf>div{overflow:hidden;visibility:hidden;transition:visibility .45s}.liste .an .auf{grid-template-rows:1fr}.liste .an .auf>div{visibility:visible}
+.liste p{color:var(--tx2);font-size:16px;max-width:27em}.liste .mehr{margin-bottom:12px}
+@media(max-width:699px){.vorn{display:flex;flex-direction:column}.vorn .spalte{display:contents}.vorn .kpf{order:-2;margin:0}.vorn .gruppe3{margin:0 calc(var(--rand)*-1);overflow:hidden}}
+@media(min-width:700px){.vorn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:40px}.gruppe3{--b:min(25vw,270px);order:0}.liste h3{font-size:30px}.vorn .kpf{margin-bottom:34px}}
+@media(min-width:1000px){.liste h3{font-size:34px}.liste h3 button{min-height:78px}.vorn{gap:80px}}
+@media(scripting:none){.auf{grid-template-rows:1fr}.auf>div{visibility:visible}}
 /* Tablet mit laufender Startseite: Maße der App in --p (1 px bei 1180 px Breite), damit alles mit dem Bild wächst */
 .live{position:relative;container-type:inline-size;--spur:rgba(242,236,226,.08);--ra:#D4B47A;--rb:#F0DDB4}
 .lage{--p:calc(100cqw/1180);position:absolute;inset:0;line-height:normal;white-space:nowrap}.lage b{font-weight:400}
@@ -223,9 +234,6 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   .held .text{padding-top:52px;max-width:660px}.held .buehne{height:calc(640*var(--e));margin-top:30px;perspective:calc(1500*var(--e))}
   .held .hy.v{--b:calc(330*var(--e));margin-left:calc(-330*var(--e));top:calc(30*var(--e))}.held .hy.h{--b:calc(290*var(--e));margin-left:calc(30*var(--e));top:calc(110*var(--e))}
   .teil{padding-top:120px}.teil.letzt{padding-bottom:130px}.kpf{margin-bottom:44px}
-  .drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;overflow:visible;margin:0;padding:0}.kachel{height:auto;aspect-ratio:.68;container-type:inline-size}.kachel .hy{--b:72cqw;margin-left:-36cqw;top:14cqw}.punkte{display:none}
-  .drei h3{font-size:28px}
-  .drei .t{display:flex;flex-direction:column;align-items:flex-start}.drei .mehr{margin-top:auto}
   .geraete{padding:0 0 60px;width:94%}.geraete .hy{--b:calc((min(100vw,var(--breite)) - 2*var(--rand))*.195);right:-6%;bottom:0}
   .film,.vp,.vp button{border-radius:26px}.schluss{padding:110px 40px}
   .sk{padding:64px 0 44px}.sprung{top:84px}.gruppe{padding-top:76px}.fn+.fn{margin-top:84px}.fn .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:0 32px}.fn .txt h3{grid-row:span 2}.fn .txt p{margin-top:4px}.fn .txt .pro{margin-top:12px}
@@ -254,7 +262,6 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   .held .w{min-height:calc(730*var(--e))}.held .text{padding:20px 0 60px}.held .buehne{height:calc(730*var(--e));margin:0}
   .held .hy.v{left:calc(32.08*var(--e) + var(--x));margin:0;top:calc(52*var(--e))}.held .hy.h{--b:calc(292*var(--e));left:calc(299.4*var(--e) + var(--x));margin:0;top:calc(170*var(--e))}
   .kpf.zwei{grid-template-columns:1fr 1fr;align-items:end;gap:60px}
-  .kachel{aspect-ratio:.84}.kachel .hy{--b:70cqw;margin-left:-35cqw}.drei h3{font-size:34px}.drei .t{padding-top:26px}
   .sk{padding:84px 0 54px}.gruppe{padding-top:96px}
   .fn{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:52px}.fn+.fn{margin-top:104px}.fn.um{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}.fn.um .vp{order:2}.fn .txt{display:block}.fn .txt p{margin-top:10px}.fn .txt .pro{margin-top:14px}
   .galerie.handy{grid-template-columns:repeat(4,1fr);gap:64px 30px}footer ul{display:flex;justify-content:space-between;align-items:center}

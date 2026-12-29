@@ -49,12 +49,15 @@ $$('.vp').forEach((p) => {
   });
 });
 
-/* Übersicht: Punkte unter den drei Kacheln am Handy */
-$('.drei')?.addEventListener('scroll', (e) => {
-  const d = e.target;
-  const n = Math.round((d.scrollLeft / (d.scrollWidth - d.clientWidth || 1)) * 2);
-  $$('.punkte i').forEach((p, i) => p.classList.toggle('an', i === n));
-}, { passive: true });
+/* Übersicht: gewähltes Thema und sein Handy nach vorne holen */
+const themen = $$('.vorn .liste li');
+const handys = $$('.vorn .pl');
+function nachVorne(n) {
+  themen.forEach((l, i) => { l.classList.toggle('an', i === n); $('button', l).setAttribute('aria-expanded', i === n); });
+  handys.forEach((h, i) => { h.dataset.p = (i - n + 3) % 3; });
+}
+themen.forEach((l, i) => $('button', l).addEventListener('click', () => nachVorne(i)));
+handys.forEach((h, i) => h.addEventListener('click', () => nachVorne(i)));
 
 /* Screenshots: Handy oder Tablet */
 $$('[data-ger]').forEach((b) => b.addEventListener('click', () => {
