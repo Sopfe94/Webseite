@@ -138,7 +138,7 @@ em{font-style:italic;color:var(--acc)}
   .profilm .text{position:relative;left:0;top:0}.profilm h2{font-size:clamp(46px,14vw,64px)}.profilm p{font-size:17px;margin:12px 0 24px}
   .profilm .szene,.profilm .start{--q:calc(100cqw/924)}.profilm .szene{left:calc(-53*var(--q))}
 }
-.schluss{text-align:center;display:grid;justify-items:center;gap:22px;padding:84px 24px;border-radius:28px;box-shadow:var(--lift);background:radial-gradient(80% 90% at 50% 120%,var(--glanz),transparent 75%),var(--s1)}
+.schluss{text-align:center;display:grid;justify-items:center;gap:22px}
 
 /* Seitenkopf der Unterseiten */
 .sk{padding:40px 0 34px;display:grid;gap:18px}
@@ -235,7 +235,7 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   .held .hy.v{--b:calc(330*var(--e));margin-left:calc(-330*var(--e));top:calc(30*var(--e))}.held .hy.h{--b:calc(290*var(--e));margin-left:calc(30*var(--e));top:calc(110*var(--e))}
   .teil{padding-top:120px}.teil.letzt{padding-bottom:130px}.kpf{margin-bottom:44px}
   .geraete{padding:0 0 60px;width:94%}.geraete .hy{--b:calc((min(100vw,var(--breite)) - 2*var(--rand))*.195);right:-6%;bottom:0}
-  .film,.vp,.vp button{border-radius:26px}.schluss{padding:110px 40px}
+  .film,.vp,.vp button{border-radius:26px}
   .sk{padding:64px 0 44px}.sprung{top:84px}.gruppe{padding-top:76px}.fn+.fn{margin-top:84px}.fn .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:0 32px}.fn .txt h3{grid-row:span 2}.fn .txt p{margin-top:4px}.fn .txt .pro{margin-top:12px}
   .vp .marke{right:18px;bottom:18px;font-size:13px}.vp.r .marke{right:auto;left:18px}
   .galerie.handy{display:grid;grid-template-columns:repeat(3,1fr);gap:52px 24px;margin:0;padding:14px 0 0;overflow:visible}

@@ -485,3 +485,12 @@ browserTest('Vordergrund: Handys ganz im Bild, ohne Card, Text frei', async () =
     else assert.ok(r.liste.right < r.links - r.b * 0.03, m);
   }
 });
+
+browserTest('„Kostenlos starten“ steht ohne Card frei auf dem Hintergrund', async () => {
+  for (const weg of ['/lp', '/lp/funktionen', '/lp/screenshots', '/lp/faq', '/lp/mission']) {
+    const p = await seite(weg, { ruhig: true });
+    const r = await p.evaluate(() => { const e = document.querySelector('.schluss'), c = getComputedStyle(e); return { bild: c.backgroundImage, farbe: c.backgroundColor, schatten: c.boxShadow, rand: c.borderTopWidth, h2: !!e.querySelector('h2'), text: !!e.querySelector('p'), knopf: !!e.querySelector('a.btn') }; });
+    assert.deepEqual(r, { bild: 'none', farbe: 'rgba(0, 0, 0, 0)', schatten: 'none', rand: '0px', h2: true, text: true, knopf: true }, weg);
+    await p.context().close();
+  }
+});
