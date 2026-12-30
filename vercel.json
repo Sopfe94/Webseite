@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/tb",
+      "destination": "/tb/",
+      "permanent": false
+    },
+    {
+      "source": "/tb-beta",
+      "destination": "/tb-beta/",
+      "permanent": false
+    },
+    {
       "source": "/quiz",
       "destination": "/quiz/",
       "permanent": false
