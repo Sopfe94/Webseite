@@ -1,4 +1,8 @@
 ---
+// Schriften liegen im Projekt (kein Abruf bei Google)
+import '@fontsource-variable/space-grotesk/index.css';
+import '@fontsource/space-mono/400.css';
+import '@fontsource/space-mono/700.css';
 import '../styles/global.css';
 
 interface Props {
@@ -27,9 +31,6 @@ const lpLinks = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="icon" href="/images/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 

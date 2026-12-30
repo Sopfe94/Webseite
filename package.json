@@ -9,6 +9,8 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@fontsource/space-mono": "^6.0.2",
     "astro": "^7.5.4"
   },
   "engines": {
