@@ -1,29 +1,25 @@
 ---
 import Lp from '../../layouts/Lp.astro';
-import SeitenKopf from '../../components/SeitenKopf.astro';
-import VideoPlatz from '../../components/VideoPlatz.astro';
 import Krone from '../../components/Krone.astro';
 import Schluss from '../../components/Schluss.astro';
-import { FN } from '../../data/lp.js';
+import { SZENEN } from '../../data/lp.js';
+import '../../styles/film.css';
 
-/* Bild und Text wechseln über alle Bereiche hinweg die Seite */
-const reihe = FN.flatMap((b) => b[2].map((f) => f[0]));
+/* Ein Scroll-Film: Die Bühne bleibt stehen, das Scrollen treibt die Szenen (scripts/film). Die Texte stehen im HTML,
+   ohne JavaScript oder WebGL erscheinen sie als Liste. Am Computer stehen Texte mit ungerader Nummer rechts */
 ---
 <Lp title="Funktionen – Lernpuls" description="Alle Funktionen von Lernpuls: Karteikarten, Lernen, Unterlagen, Lern-Assistent, KI-Klausuren, Kalender, Gruppen und Duelle.">
-  <div class="w">
-    <SeitenKopf titel="Alles, was du *zum Lernen* brauchst.">Von der ersten Karte bis zur Note.</SeitenKopf>
-    <nav class="sprung" aria-label="Bereiche"><div>{FN.map((b, i) => <a href={`#bereich-${b[1]}`} class={i ? undefined : 'an'}>{b[0]}</a>)}</div></nav>
-    {FN.map(([bereich, kennung, funktionen]) => (
-      <section class="gruppe" id={`bereich-${kennung}`}>
-        <h2>{bereich}</h2>
-        {funktionen.map(([id, titel, text, pro, video]) => (
-          <article class:list={['fn', { um: reihe.indexOf(id) % 2 }]} id={id}>
-            <VideoPlatz video={video} name={titel} />
-            <div class="txt"><h3>{titel}</h3><p>{text}</p>{pro && <p class="pro"><Krone /><span>Mit Pro: {pro}</span></p>}</div>
-          </article>
-        ))}
-      </section>
-    ))}
-  </div>
+  <section class="film3">
+    {SZENEN.map(([id]) => <i class="halt" id={id}></i>)}
+    <div class="leinwand">
+      <canvas id="bild" aria-hidden="true"></canvas><canvas id="funken" aria-hidden="true"></canvas>
+      <div class="anfang"><h1>Alles, was du <em>zum Lernen</em> brauchst.</h1><p class="lede">Von der ersten Karte bis zur Note.</p><i class="runter" aria-hidden="true"></i></div>
+      <div class="texte">{SZENEN.map(([, n, titel, text, pro]) => (
+        <div class:list={['txt', { re: n % 2 }]} data-n={n}><h2>{titel}</h2><p>{text}</p>{pro && <p class="pro"><Krone /><span>Mit Pro: {pro}</span></p>}</div>
+      ))}</div>
+      <div class="weg3" aria-hidden="true">{SZENEN.map(() => <i></i>)}</div>
+    </div>
+  </section>
   <Schluss />
+  <script>import '../../scripts/film/film.js';</script>
 </Lp>

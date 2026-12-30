@@ -11,30 +11,22 @@ export const SEITEN = [
 
 export const kursiv = (t) => t.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
-/* Funktionen: [Bereich, Kennung, [[Kennung, Titel, Text, Pro-Hinweis, Video]]]
-   Video: Lage l|r|u, h = Handys [Bild, x, y, Größe, rx, ry, rz], z = Zeilen, u = Unterzeile */
-export const FN = [
- ['Karten und Lernen','karten',[
-  ['karteikarten','Karteikarten','Gestalte Vorder- und Rückseite mit Text und Bildern, wie du sie brauchst. Deine Karten liegen in Stapeln und Ordnern, und bei jedem Stapel siehst du, wie weit du schon bist.','Mehr Schriftarten, farbig markieren, Bilder freistellen und Karten mit einem PDF verknüpfen.',
-   {l:'l',h:[['editor',28,41,1.34,8,26,-6]],z:['Deine Karte.','*Dein Stil.*'],u:'Text und Bilder frei anordnen'}],
-  ['lernen','Lernen und wiederholen','Karte ansehen, umdrehen, ehrlich bewerten. „Gewusst“ schickt sie jedes Mal ein Stück weiter in die Zukunft, „Noch üben“ holt sie bald zurück. So lernst du nur, was heute fällig ist.','',
-   {l:'r',h:[['lernen',72,36,1.22,6,-25,5]],z:['Umdrehen.','*Gewusst?*'],u:'Fällige Karten kommen wieder'}],
-  ['fragen','Auswahlfragen','Schreib eine Frage und die Antworten dazu. Ob Single oder Multiple Choice, erkennt Lernpuls daran, wie viele Antworten du als richtig markierst.','',
-   {l:'l',h:[['fragen',28,37,1.2,6,25,-5]],z:['Eine Frage.','*Was stimmt?*'],u:'Single und Multiple Choice'}],
-  ['kalender','Kalender und Lernempfehlungen','Trag deine Klausuren, Tests und Referate ein. Steht bald etwas an, erinnert dich die Startseite daran und schlägt dir die passenden Stapel vor.','',
-   {l:'r',h:[['kalender',72,38,1.24,6,-25,5]],z:['Klausur in Sicht?','*Rechtzeitig lernen.*'],u:'Mit den passenden Stapeln'}]]],
- ['Unterlagen und KI','ki',[
-  ['unterlagen','Unterlagen','Lade PDFs hoch oder fotografiere deine Blätter, Lernpuls macht ein PDF daraus. Beim Lesen markierst du Textstellen, schreibst dazu und ordnest Seiten. Alles liegt in deinem eigenen Google Drive.','Ganze Ordner offline lesen.',
-   {l:'l',h:[['unterlagen',28,37,1.2,6,25,-5]],z:['Scannen. Lesen.','*Markieren.*'],u:'Alles in deinem Google Drive'}],
-  ['assistent','Lern-Assistent','Stell Fragen zu deinen Unterlagen oder lass dir daraus Karteikarten erstellen. Du prüfst jede Karte in der Vorschau und gibst sie erst dann frei. Dafür brauchst du einmalig einen eigenen Schlüssel von einem KI-Anbieter.','',
-   {l:'u',h:[['assistent',36,45,1.08,5,17,-4],['karten',64,45,1.08,5,-17,4]],z:['Frag deine *Unterlagen.*'],u:''}],
-  ['klausuren','KI-Klausuren','Die KI schreibt dir aus deinen Karten und Unterlagen eine Klausur. Du bearbeitest sie am Bildschirm oder auf Papier und bekommst deine Note, die Punkte je Frage und eine Rückmeldung.','So viele Klausuren, wie du willst. Ohne Pro sind es fünf im Monat.',
-   {l:'r',h:[['klausur',72,38,1.24,6,-25,5]],z:['Üben','*wie in echt.*'],u:'Schreiben, abgeben, Note sehen'}]]],
- ['Zusammen lernen','zusammen',[
-  ['gruppen','Netzwerk und Gruppen','Füge Freunde hinzu, gründe eine Gruppe und schreibt euch im Chat. In der Gruppe nutzt ihr dieselben Stapel. Ändert jemand eine Karte, sehen es alle. Dein Lernstand bleibt nur deiner.','Beliebig viele eigene Gruppen mit doppelt so viel Platz.',
-   {l:'u',h:[['gruppe',36,45,1.08,5,17,-4],['chat',64,45,1.08,5,-17,4]],z:['Eine Gruppe. *Ein Ziel.*'],u:''}],
-  ['duelle','Duelle','Fordere einen Freund heraus, der gerade online ist. Jeder beantwortet eigene Fragen aus den eigenen Fächern. Wer mehr richtig hat, gewinnt, und beide bekommen Münzen.','Zehn statt fünf Duelle mit Münzen am Tag.',
-   {l:'l',h:[['duell',18.500,34,1.02,6,25,-6],['sieg',37,40,1.02,6,25,-6]],z:['Wer weiß','*mehr?*'],u:'Duelle mit deinen Freunden'}]]]];
+/* Funktionen, in der Reihenfolge des Scroll-Films: [Sprungmarke, Nummer im Film, Titel, Text, Pro-Hinweis].
+   Wer eine Szene ergänzt, ergänzt auch ihre Sprungmarke in styles/film.css */
+export const SZENEN = [
+ ['karteikarten',0,'Karteikarten','Gestalte Vorder- und Rückseite mit Text und Bildern, wie du sie brauchst. Deine Karten liegen in Stapeln und Ordnern, und bei jedem Stapel siehst du, wie weit du schon bist.','Mehr Schriftarten, farbig markieren, Bilder freistellen und Karten mit einem PDF verknüpfen.'],
+ ['lernen',1,'Lernen und wiederholen','Karte ansehen, umdrehen, ehrlich bewerten. „Gewusst“ schickt sie jedes Mal ein Stück weiter in die Zukunft, „Noch üben“ holt sie bald zurück. So lernst du nur, was heute fällig ist.',''],
+ ['tagesziel',10,'Tagesziel und Streak','Leg fest, wie viele Karten du am Tag lernen willst. Mit jeder Karte wächst deine Flamme. Schaffst du dein Ziel, zählt dein Streak einen Tag weiter.',''],
+ ['fragen',2,'Auswahlfragen','Schreib eine Frage und die Antworten dazu. Ob Single oder Multiple Choice, erkennt Lernpuls daran, wie viele Antworten du als richtig markierst.',''],
+ ['kalender',3,'Kalender und Lernempfehlungen','Trag deine Klausuren, Tests und Referate ein. Steht bald etwas an, erinnert dich die Startseite daran und schlägt dir die passenden Stapel vor.',''],
+ ['unterlagen',4,'Unterlagen','Lade PDFs hoch oder fotografiere deine Blätter, Lernpuls macht ein PDF daraus. Im PDF Viewer füllst du PDFs aus, markierst und unterstreichst Texte, zeichnest mit dem Stift, schreibst Notizen dazu und ordnest Seiten.',''],
+ ['ordnen',9,'Organisiere deine Unterlagen','Leg für jedes Fach einen eigenen Ordner an, auch mit Unterordnern. Ordne ihn einem Quartal zu und blende alte Quartale einfach aus. So siehst du nur, was du gerade brauchst.','Lade ganze Ordner auf dein Gerät und lies sie offline.'],
+ ['assistent',5,'Lern-Assistent','Stell Fragen zu deinen Unterlagen oder lass dir daraus Karteikarten erstellen. Du prüfst jede Karte in der Vorschau und gibst sie erst dann frei. Dafür brauchst du einmalig einen eigenen Schlüssel von einem KI-Anbieter.',''],
+ ['klausuren',6,'KI-Klausuren','Die KI schreibt dir aus deinen Karten und Unterlagen eine Klausur. Du bearbeitest sie am Bildschirm oder auf Papier und bekommst deine Note, die Punkte je Frage und eine Rückmeldung.','So viele Klausuren, wie du willst. Ohne Pro sind es fünf im Monat.'],
+ ['gruppen',7,'Netzwerk und Gruppen','Füge Freunde hinzu und schick ihnen einen Stapel als eigene Kopie. Oder gründe eine Gruppe mit Chat: Dort nutzt ihr dieselben Stapel, und ändert jemand eine Karte, sehen es alle. Dein Lernstand bleibt nur deiner.','Beliebig viele eigene Gruppen mit doppelt so viel Platz.'],
+ ['duelle',8,'Duelle','Fordere einen Freund heraus, der gerade online ist. Jeder beantwortet eigene Fragen aus den eigenen Fächern. Wer mehr richtig hat, gewinnt, und beide bekommen Münzen.','Zehn statt fünf Duelle mit Münzen am Tag.'],
+ ['daten',11,'Deine Daten gehören dir','Deine Karteikarten, dein Lernstand, deine Unterlagen, Klausuren und Chats liegen in deinem eigenen Google Drive. Auf unserem Server liegt nur, was die App zum Laufen braucht oder was ihr gemeinsam nutzt, zum Beispiel dein Konto, Gruppen und Duelle.',''],
+];
 
 /* Screenshots: [Bild, Titel] */
 export const HANDY = [['start','Startseite'],['editor','Karteikarten Editor'],['lernen','Lernen'],['fragen','Auswahlfrage'],['explorer','Learn Explorer'],['unterlagen','PDF Viewer'],['kalender','Kalender'],['assistent','Lern-Assistent'],['klausur','KI-Klausur'],['gruppe','Gruppe'],['duell','Duell'],['sieg','Siegerehrung']];

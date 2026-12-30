@@ -77,10 +77,10 @@ async function start() {
     fs.createReadStream(f).pipe(r);
   }).listen(0);
   basis = `http://localhost:${server.address().port}`;
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 }
 test.after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); });
-async function seite(weg, { breite = 390, hoehe = 844, modus = 'dark', offen = true, ruhig = false } = {}) {
+async function seite(weg, { breite = 390, hoehe = 844, modus = 'dark', offen = true, ruhig = false, vorher } = {}) {
   await start();
   const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, colorScheme: modus, reducedMotion: ruhig ? 'reduce' : 'no-preference' });
   c.setDefaultTimeout(6000);
@@ -89,6 +89,7 @@ async function seite(weg, { breite = 390, hoehe = 844, modus = 'dark', offen = t
   p.fehler = [];
   p.on('pageerror', (e) => p.fehler.push(e.message));
   p.on('response', (r) => r.status() >= 400 && p.fehler.push(r.status() + ' ' + r.url()));
+  await vorher?.(p);
   await p.goto(basis + weg);
   return p;
 }
@@ -203,24 +204,153 @@ browserTest('das Handy-Menü führt auf jede Seite und ist danach zu', async () 
   await p.waitForFunction(() => scrollY > 100);
 });
 
-browserTest('Sprungmarken landen sichtbar unter Kopf und Bereichsleiste', async () => {
-  for (const breite of [390, 1310]) for (const id of ['karteikarten', 'kalender', 'gruppen']) {
-    const p = await seite('/lp/funktionen#' + id, { breite });
-    await p.waitForFunction((i) => { const t = document.getElementById(i).getBoundingClientRect().top, l = document.querySelector('.sprung').getBoundingClientRect().bottom; return t >= l && t < l + 90; }, id, { timeout: 4000 });
-    await p.context().close();
-  }
-  const p = await seite('/lp/funktionen');
-  await p.locator('.sprung a').nth(2).click();
-  await p.waitForFunction(() => document.querySelectorAll('.sprung a')[2].classList.contains('an'));
+/* Funktionen: ein Scroll-Film mit zwölf Szenen. [Sprungmarke, Überschrift] in der Reihenfolge des Films */
+const SZENEN = [['karteikarten', 'Karteikarten'], ['lernen', 'Lernen und wiederholen'], ['tagesziel', 'Tagesziel und Streak'], ['fragen', 'Auswahlfragen'], ['kalender', 'Kalender und Lernempfehlungen'], ['unterlagen', 'Unterlagen'], ['ordnen', 'Organisiere deine Unterlagen'], ['assistent', 'Lern-Assistent'], ['klausuren', 'KI-Klausuren'], ['gruppen', 'Netzwerk und Gruppen'], ['duelle', 'Duelle'], ['daten', 'Deine Daten gehören dir']];
+const filmDa = (p) => p.waitForFunction(() => document.querySelector('.film3.da'), null, { timeout: 20000 });
+/* Welche Texte sind gerade zu lesen */
+const zuLesen = (p) => p.evaluate(() => [...document.querySelectorAll('.texte .txt')].filter((e) => +getComputedStyle(e).opacity > 0.9).map((e) => e.querySelector('h2').textContent));
+const zeigt = (p, titel) => p.waitForFunction((t) => { const l = [...document.querySelectorAll('.texte .txt')].filter((e) => +getComputedStyle(e).opacity > 0.01); return l.length === 1 && +getComputedStyle(l[0]).opacity > 0.99 && l[0].querySelector('h2').textContent === t; }, titel, { timeout: 15000 });
+/* Anteil heller Punkte auf der Leinwand: 0 heißt, es ist nichts gezeichnet */
+const gemalt = (p) => p.evaluate(() => { const c = document.querySelector('#bild'), k = document.createElement('canvas'); k.width = k.height = 80; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 80, 80); const d = g.getImageData(0, 0, 80, 80).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++; return n / 6400; });
+
+test('Funktionen: alle zwölf Texte stehen in der richtigen Reihenfolge im HTML, Untermenü und Platzhalter sind weg', () => {
+  const h = html('/lp/funktionen');
+  assert.deepEqual([...h.matchAll(/<div class="txt[^>]*><h2>([^<]+)/g)].map((m) => m[1]), SZENEN.map((s) => s[1]));
+  assert.doesNotMatch(h, /class="sprung"|Karten und Lernen|Unterlagen und KI|Zusammen lernen|Platzhalter/);
+  for (const f of alle(DIST).filter((f) => /\.(css|js)$/.test(f))) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /\.sprung|\.vp\b/, f);
 });
 
-browserTest('neun Video-Platzhalter, Antippen spielt die Bewegung einmal', async () => {
-  const p = await seite('/lp/funktionen');
-  assert.equal(await p.locator('.vp').count(), 9);
-  const v = p.locator('.vp').first();
-  await v.locator('button').click();
-  assert.match(await v.getAttribute('class'), /spielt/);
-  await p.waitForFunction(() => !document.querySelector('.vp.spielt'), null, { timeout: 8000 });
+browserTest('Funktionen: der Film beginnt mit Logo und Überschrift, direkt unter dem Kopf', async () => {
+  for (const [breite, hoehe] of [[390, 760], [820, 1100], [1440, 900]]) {
+    const p = await seite('/lp/funktionen', { breite, hoehe });
+    await filmDa(p);
+    const r = await p.evaluate(() => { const b = (s) => document.querySelector(s).getBoundingClientRect(), l = b('.leinwand'); return { oben: l.top - b('#kopf').bottom, unten: l.bottom - innerHeight, h1: b('h1').bottom < innerHeight && +getComputedStyle(document.querySelector('.anfang')).opacity }; });
+    assert.ok(Math.abs(r.oben) <= 1 && Math.abs(r.unten) <= 1 && r.h1 === 1, `${breite}: ${JSON.stringify(r)}`);
+    assert.ok(await gemalt(p) > 0.02, `${breite}: kein Logo`);
+    assert.deepEqual(p.fehler, []);
+    await p.context().close();
+  }
+});
+
+browserTest('Funktionen: jede Sprungmarke zeigt ihre Szene mit ihrem Text', async () => {
+  for (const [breite, hoehe] of [[390, 760], [1440, 900]]) {
+    const p = await seite('/lp/funktionen', { breite, hoehe });
+    await filmDa(p);
+    for (const [id, titel] of SZENEN) {
+      await p.evaluate((i) => { location.hash = i; }, id);
+      await zeigt(p, titel);
+      assert.ok(await gemalt(p) > 0.03, `${breite} ${id}: Leinwand leer`);
+    }
+    assert.deepEqual(p.fehler, []);
+    await p.context().close();
+  }
+});
+
+browserTest('Funktionen: beim Scrollen kommen alle Szenen der Reihe nach, danach „Kostenlos starten“', async () => {
+  for (const ruhig of [false, true]) {
+    const p = await seite('/lp/funktionen', { hoehe: 760, ruhig });
+    await filmDa(p);
+    const folge = await p.evaluate(async () => {
+      const f = document.querySelector('.film3'), h = f.offsetHeight - innerHeight, r = [];
+      for (let i = 0; i <= 200; i++) {
+        scrollTo({ top: h * i / 200, behavior: 'instant' });
+        await new Promise((ok) => setTimeout(ok, 60));
+        for (const e of document.querySelectorAll('.texte .txt')) if (+getComputedStyle(e).opacity > 0.6 && r.at(-1) !== e.querySelector('h2').textContent) r.push(e.querySelector('h2').textContent);
+      }
+      return r;
+    });
+    assert.deepEqual(folge, SZENEN.map((s) => s[1]), ruhig ? 'ruhig' : 'bewegt');
+    await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await p.waitForFunction(() => { const b = document.querySelector('.schluss .btn').getBoundingClientRect(); return b.top > 90 && b.bottom < innerHeight; });
+    assert.deepEqual(p.fehler, []);
+    await p.context().close();
+  }
+});
+
+browserTest('Funktionen: kein Text ragt aus dem Bild, auch auf kleinen und niedrigen Bildschirmen', async () => {
+  for (const [breite, hoehe] of [[320, 568], [375, 667], [844, 390], [744, 1133], [1024, 768], [1366, 640]]) {
+    const p = await seite('/lp/funktionen', { breite, hoehe });
+    await filmDa(p);
+    const r = await p.evaluate(() => { const l = document.querySelector('.leinwand').getBoundingClientRect(); return [...document.querySelectorAll('.texte .txt')].map((e) => { e.style.transform = 'none'; const q = e.getBoundingClientRect(); return [e.querySelector('h2').textContent, Math.round(q.top - l.top), Math.round(l.bottom - q.bottom), Math.round(q.left), Math.round(innerWidth - q.right)]; }).filter((x) => x.slice(1).some((n) => n < 0)); });
+    assert.deepEqual(r, [], `${breite}x${hoehe}`);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.context().close();
+  }
+});
+
+browserTest('Funktionen: Handy quer zeigt Bild und Text nebeneinander, Logo und Überschrift passen ganz ins Bild', async () => {
+  for (const [breite, hoehe] of [[844, 390], [667, 375], [932, 430]]) {
+    const p = await seite('/lp/funktionen', { breite, hoehe });
+    await filmDa(p);
+    const a = await p.evaluate(() => {
+      const c = document.querySelector('#bild'), b = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let oben = 1e9, unten = 0;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x += 3) if (d[(y * c.width + x) * 4 + 3] > 60) { oben = Math.min(oben, y); unten = y; }
+      const f = c.height / b.height; return { oben: oben / f, unten: b.top + unten / f, h1: document.querySelector('h1').getBoundingClientRect().top, ende: document.querySelector('.anfang .lede').getBoundingClientRect().bottom };
+    });
+    assert.ok(a.oben > 4 && a.unten < a.h1 && a.ende < hoehe, `${breite}: ${JSON.stringify(a)}`);
+    for (const [id, titel] of SZENEN) {
+      await p.evaluate((i) => { location.hash = i; }, id);
+      await zeigt(p, titel);
+      const r = await p.evaluate((t) => { const e = [...document.querySelectorAll('.texte .txt')].find((x) => x.querySelector('h2').textContent === t), q = e.getBoundingClientRect(), l = document.querySelector('.leinwand').getBoundingClientRect(); return { neben: q.right < innerWidth * 0.53 || q.left > innerWidth * 0.47, drin: q.top >= l.top && q.bottom <= l.bottom }; }, titel);
+      assert.deepEqual(r, { neben: true, drin: true }, `${breite} ${id}`);
+    }
+    assert.equal(await p.locator('.film3.ohne').count(), 0);
+    await p.context().close();
+  }
+});
+
+browserTest('Funktionen: Links der Startseite führen nach dem Entsperren zur richtigen Szene', async () => {
+  const p = await seite('/lp/funktionen#kalender', { offen: false });
+  await entsperren(p);
+  await zeigt(p, 'Kalender und Lernempfehlungen');
+  assert.deepEqual(p.fehler, []);
+});
+
+/* Ohne JavaScript, ohne WebGL oder ohne Bilder: die Texte stehen als Liste untereinander */
+const alsListe = (p) => p.evaluate(() => { const t = [...document.querySelectorAll('.texte .txt')].map((e) => ({ o: getComputedStyle(e).opacity, r: e.getBoundingClientRect() })); return { sichtbar: t.every((x) => x.o === '1'), unter: t.slice(1).every((x, i) => x.r.top >= t[i].r.bottom), hoch: document.querySelector('.film3').offsetHeight / innerHeight < 12, h1: document.querySelector('h1').getBoundingClientRect().bottom <= t[0].r.top }; });
+const LISTE = { sichtbar: true, unter: true, hoch: true, h1: true };
+
+browserTest('Funktionen: ohne WebGL oder ohne Bilder stehen alle Texte lesbar untereinander', async () => {
+  for (const was of ['webgl', 'bilder']) {
+    const p = await seite('/lp/funktionen', { vorher: async (q) => {
+      if (was === 'webgl') await q.addInitScript(() => { const a = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...r) { return /webgl/.test(t) ? null : a.call(this, t, ...r); }; });
+      else await q.route('**/film/**', (r) => r.abort());
+    } });
+    await p.waitForFunction(() => document.querySelector('.film3.ohne'), null, { timeout: 15000 });
+    assert.deepEqual(await alsListe(p), LISTE, was);
+    await p.context().close();
+  }
+});
+
+browserTest('Funktionen: ohne JavaScript stehen alle Texte lesbar untereinander', async () => {
+  const k = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 760 } });
+  const p = await k.newPage();
+  await p.route('**/lp/funktionen', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('<html lang="de"', '<html class="gate-unlocked" lang="de"').replace('class="gated"', '') }); });
+  await p.goto(basis + '/lp/funktionen');
+  assert.deepEqual(await alsListe(p), LISTE);
+  await k.close();
+});
+
+browserTest('Funktionen: verliert der Browser die Grafik im Hintergrund, zeichnet der Film danach weiter', async () => {
+  const p = await seite('/lp/funktionen', { hoehe: 760, vorher: (q) => q.addInitScript(() => {
+    window.gls = new Set(); const a = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (t, ...r) { const g = a.call(this, t, ...r); if (/webgl/.test(t) && g) window.gls.add(g); return g; };
+  }) });
+  await filmDa(p);
+  for (const id of ['unterlagen', 'daten']) {
+    await p.evaluate((i) => { location.hash = i; }, id);
+    await zeigt(p, SZENEN.find((s) => s[0] === id)[1]);
+  }
+  const vorher = await gemalt(p);
+  await p.evaluate(async () => { const l = [...window.gls].map((g) => g.getExtension('WEBGL_lose_context')); l.forEach((x) => x.loseContext()); await new Promise((r) => setTimeout(r, 300)); l.forEach((x) => x.restoreContext()); await new Promise((r) => setTimeout(r, 300)); });
+  await p.evaluate(() => { location.hash = 'unterlagen'; });
+  await zeigt(p, 'Unterlagen');
+  assert.ok(await gemalt(p) > 0.05, 'Unterlagen leer');
+  await p.evaluate(() => { location.hash = 'daten'; });
+  await zeigt(p, 'Deine Daten gehören dir');
+  const nachher = await gemalt(p);
+  assert.ok(Math.abs(nachher - vorher) < 0.02, `Gold vorher ${vorher}, nachher ${nachher}`);
+  assert.equal(await p.locator('.film3.ohne').count(), 0);
 });
 
 browserTest('Screenshots schalten zwischen Handy und Tablet um', async () => {
@@ -241,18 +371,6 @@ async function entsperren(p) {
   await p.locator('main').waitFor();
 }
 
-browserTest('nach dem Entsperren landet die Seite an der Sprungmarke', async () => {
-  const p = await seite('/lp/funktionen#kalender', { offen: false });
-  await entsperren(p);
-  await p.waitForFunction(() => { const t = document.getElementById('kalender').getBoundingClientRect().top; return t > 100 && t < 240; });
-});
-
-browserTest('nach dem Entsperren ist der erste Bereich markiert', async () => {
-  const p = await seite('/lp/funktionen', { offen: false });
-  await entsperren(p);
-  await p.waitForFunction(() => document.querySelectorAll('.sprung a')[0].classList.contains('an'));
-});
-
 browserTest('Code-Eingabe ist auch auf niedrigem Bildschirm ganz erreichbar', async () => {
   const p = await seite('/lp', { offen: false, breite: 844, hoehe: 320 });
   await p.mouse.move(400, 160);
@@ -268,12 +386,6 @@ browserTest('Pro-Video: Tastatur bleibt beim Video, danach kommt der Knopf zurü
   assert.equal(await p.evaluate(() => document.activeElement.tagName), 'VIDEO');
   await p.evaluate(() => document.querySelector('#profilm video').dispatchEvent(new Event('ended')));
   assert.equal(await p.evaluate(() => document.activeElement.tagName), 'BUTTON');
-});
-
-browserTest('mit „Bewegung reduzieren“ verschwindet der Play-Knopf nicht', async () => {
-  const p = await seite('/lp/funktionen', { ruhig: true });
-  await p.locator('.vp button').first().click();
-  assert.equal(await p.locator('.vp .play').first().evaluate((e) => getComputedStyle(e).opacity), '1');
 });
 
 /* „Auf jedem Gerät“: Oberfläche läuft an wie beim Öffnen der App */

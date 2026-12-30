@@ -1,4 +1,4 @@
-/* Verhalten der Lernpuls-Seiten: Menü, Bereichsleiste, Platzhalter, Pro-Video, Screenshots */
+/* Verhalten der Lernpuls-Seiten: Menü, Pro-Video, Screenshots */
 const $ = (s, e = document) => e.querySelector(s);
 const $$ = (s, e = document) => [...e.querySelectorAll(s)];
 
@@ -20,34 +20,12 @@ document.addEventListener('keydown', (e) => {
 /* Zurück im Browser zeigt die Seite sonst mit offenem Menü */
 addEventListener('pagehide', () => menue(false));
 
-/* Funktionen: Leiste zeigt den Bereich, der gerade zu sehen ist */
-const bereiche = $$('.gruppe');
-const marken = $$('.sprung a');
+/* Kopf bekommt beim Scrollen eine Linie */
 function rollen() {
   kopf.classList.toggle('unten', scrollY > 8);
-  if (!bereiche.length) return;
-  let n = 0;
-  bereiche.forEach((g, i) => { if (g.getBoundingClientRect().top < 240) n = i; });
-  marken.forEach((a, i) => {
-    if ((i === n) === a.classList.contains('an')) return;
-    a.classList.toggle('an', i === n);
-    if (i === n) a.closest('.sprung').scrollLeft = a.offsetLeft - 40;
-  });
 }
 addEventListener('scroll', rollen, { passive: true });
 rollen();
-
-/* Video-Platzhalter: Bewegung einmal abspielen */
-$$('.vp').forEach((p) => {
-  let uhr;
-  $('button', p).addEventListener('click', () => {
-    p.classList.remove('spielt');
-    void p.offsetWidth;
-    p.classList.add('spielt');
-    clearTimeout(uhr);
-    uhr = setTimeout(() => p.classList.remove('spielt'), 6400);
-  });
-});
 
 /* Übersicht: gewähltes Thema und sein Handy nach vorne holen */
 const themen = $$('.vorn .liste li');
