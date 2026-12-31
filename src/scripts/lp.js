@@ -27,15 +27,28 @@ function rollen() {
 addEventListener('scroll', rollen, { passive: true });
 rollen();
 
-/* Übersicht: gewähltes Thema und sein Handy nach vorne holen */
-const themen = $$('.vorn .liste li');
-const handys = $$('.vorn .pl');
-function nachVorne(n) {
-  themen.forEach((l, i) => { l.classList.toggle('an', i === n); $('button', l).setAttribute('aria-expanded', i === n); });
-  handys.forEach((h, i) => { h.dataset.p = (i - n + 3) % 3; });
+/* Übersicht: gewählten Bereich und sein Handy nach vorne holen, durch Tippen auf Menü oder Handy oder durch Wischen */
+const buehne = $('.handys5');
+if (buehne) {
+  const themen = $$('.bereiche .liste>li');
+  const handys = $$('.pl', buehne);
+  let vorn = 0, start = null, gewischt = false;
+  const nachVorne = (z) => {
+    vorn = (z + 5) % 5;
+    themen.forEach((l, i) => { l.classList.toggle('an', i === vorn); $('button', l).setAttribute('aria-expanded', i === vorn); });
+    handys.forEach((h, i) => { const d = (i - vorn + 5) % 5; h.dataset.p = d; h.style.setProperty('--n', d); });
+  };
+  themen.forEach((l, i) => $('button', l).addEventListener('click', () => nachVorne(i)));
+  handys.forEach((h, i) => h.addEventListener('click', () => { if (!gewischt) nachVorne(i); }));
+  buehne.addEventListener('pointerdown', (e) => { start = [e.clientX, e.clientY]; gewischt = false; });
+  addEventListener('pointerup', (e) => {
+    if (!start) return;
+    const x = e.clientX - start[0], y = e.clientY - start[1];
+    start = null;
+    if (Math.abs(x) > 30 && Math.abs(x) > Math.abs(y)) { gewischt = true; nachVorne(vorn + (x < 0 ? 1 : -1)); }
+  });
+  addEventListener('pointercancel', () => { start = null; });
 }
-themen.forEach((l, i) => $('button', l).addEventListener('click', () => nachVorne(i)));
-handys.forEach((h, i) => h.addEventListener('click', () => nachVorne(i)));
 
 /* Screenshots: Handy oder Tablet */
 $$('[data-ger]').forEach((b) => b.addEventListener('click', () => {

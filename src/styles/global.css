@@ -74,23 +74,42 @@ em{font-style:italic;color:var(--acc)}
 .held .hy.h{--b:calc(var(--f)*.88);top:calc(var(--f)*.36);margin-left:calc(var(--l) + var(--f)*var(--ab));transform:rotateX(6deg) rotateY(-18deg) rotateZ(7deg)}
 .teil{padding:88px 0 0}.teil.letzt{padding-bottom:100px}
 .kpf{display:grid;gap:14px;margin-bottom:32px}
-/* Von der Karte bis zur Klausur: drei Handys als Gruppe, das gewählte Thema steht vorne */
-.vorn{display:grid;gap:34px}
-.gruppe3{position:relative;--b:min(54vw,210px);height:calc(var(--b)*2.36);perspective:1500px;order:-1;isolation:isolate}
-.vorn .kpf{margin-bottom:18px}
-.gruppe3 .pl{position:absolute;left:50%;top:50%;width:var(--b);height:calc(var(--b)*2.277);margin:calc(var(--b)*-1.1385) 0 0 calc(var(--b)/-2);transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .8s;transform-style:preserve-3d;cursor:pointer}
-.gruppe3 .pl .hy{left:0;top:0}
-.gruppe3 .pl[data-p="0"]{transform:translateZ(0);z-index:3;cursor:default}
-.gruppe3 .pl[data-p="1"]{transform:translate3d(calc(var(--b)*.56),0,-260px) rotateY(-22deg);filter:brightness(.55);z-index:2}
-.gruppe3 .pl[data-p="2"]{transform:translate3d(calc(var(--b)*-.56),0,-260px) rotateY(22deg);filter:brightness(.55);z-index:1}
+/* „Mehr als nur Karteikarten.“: links das Menü mit fünf Bereichen, rechts fünf Handys.
+   Ab 700 px als enger Fächer, am Handy eng hintereinander wie im Karteikasten */
 .liste li{border-top:1px solid var(--edge)}.liste li:last-child{border-bottom:1px solid var(--edge)}
 .liste h3 button{width:100%;text-align:left;font:inherit;letter-spacing:inherit;min-height:64px;padding:14px 0;color:var(--tx2);transition:color .3s}
-.liste h3{font-size:27px}.liste .an h3 button{color:var(--acc)}.liste button:hover{color:var(--tx)}
+.liste .an h3 button{color:var(--acc)}.liste button:hover{color:var(--tx)}
 .auf{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s}.auf>div{overflow:hidden;visibility:hidden;transition:visibility .45s}.liste .an .auf{grid-template-rows:1fr}.liste .an .auf>div{visibility:visible}
-.liste p{color:var(--tx2);font-size:16px;max-width:27em}.liste .mehr{margin-bottom:12px}
-@media(max-width:699px){.vorn{display:flex;flex-direction:column}.vorn .spalte{display:contents}.vorn .kpf{order:-2;margin:0}.vorn .gruppe3{margin:0 calc(var(--rand)*-1);overflow:hidden}}
-@media(min-width:700px){.vorn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:40px}.gruppe3{--b:min(25vw,270px);order:0}.liste h3{font-size:30px}.vorn .kpf{margin-bottom:34px}}
-@media(min-width:1000px){.liste h3{font-size:34px}.liste h3 button{min-height:78px}.vorn{gap:80px}}
+.bereiche{overflow:clip}
+.bereiche .w{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--b)*1.25);column-gap:16px;align-items:start;--b:min(35.5vw,170px)}
+.bereiche .spalte{display:contents}.bereiche .kpf{grid-column:1/-1;margin-bottom:26px}
+.bereiche .liste h3{font-size:26px}.bereiche .liste h3 button{min-height:52px;padding:8px 0}
+.fk{display:grid;gap:10px;align-content:start;padding:0 0 18px}
+/* Platz für den längsten Bereich, damit beim Wechseln nichts springt */
+.bereiche{--auf:240px;--zeile:53px}.bereiche .liste{min-height:calc(var(--zeile)*5 + var(--auf) + 1px)}
+.bereiche .liste .fk li{border:0}
+.fk b{display:block;font-weight:600;font-size:15px;line-height:1.35}.fk span{display:block;color:var(--tx2);font-size:15px;line-height:1.35}
+.handys5{position:relative;height:calc(var(--b)*2.5);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.handys5 img{-webkit-user-drag:none;pointer-events:none}
+.handys5 .pl{position:absolute;left:0;top:calc(var(--b)*.17);width:var(--b);height:calc(var(--b)*2.277);cursor:pointer;z-index:calc(5 - var(--n));filter:brightness(calc(1 - var(--n)*.16));transform-origin:50% 0;
+  transform:translate(calc(var(--b)*.082*var(--n)),calc(var(--b)*-.034*var(--n))) scale(calc(1 - var(--n)*.05));transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .7s}
+.handys5 .pl .hy{left:0;top:0}.handys5 .pl[data-p="0"]{cursor:default}
+@media(max-width:374px){.bereiche{--auf:262px}}
+@media(max-width:350px){.bereiche{--auf:250px}.bereiche .w{--b:31vw}.fk b,.fk span{font-size:14px}}
+@media(min-width:700px){
+  .bereiche{--auf:188px;--zeile:61px}
+  .bereiche .w{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:center;--b:min(21vw,250px)}
+  .bereiche .spalte{display:block}.bereiche .kpf{margin-bottom:34px}
+  .bereiche .liste h3{font-size:30px}.bereiche .liste h3 button{min-height:60px;padding:10px 0}
+  .fk{gap:12px;padding:2px 0 22px}.fk b{font-size:17px}.fk span{font-size:16px;line-height:1.4}
+  .handys5{height:calc(var(--b)*2.44)}
+  .handys5 .pl{left:50%;top:0;margin-left:calc(var(--b)/-2);transform-origin:50% 50%;z-index:3;filter:brightness(var(--h,1));transform:translate(calc(var(--b)*var(--x,0)),calc(var(--b)*var(--y,0))) rotate(var(--r,0deg)) scale(var(--g,1))}
+  .handys5 .pl[data-p="1"],.handys5 .pl[data-p="4"]{--x:.3;--y:.08;--r:6.5deg;--g:.89;--h:.7;z-index:2}
+  .handys5 .pl[data-p="2"],.handys5 .pl[data-p="3"]{--x:.52;--y:.2;--r:12deg;--g:.78;--h:.48;z-index:1}
+  .handys5 .pl[data-p="4"]{--x:-.3;--r:-6.5deg}.handys5 .pl[data-p="3"]{--x:-.52;--r:-12deg}
+}
+@media(min-width:1000px){.bereiche .w{gap:80px}.bereiche .liste h3{font-size:34px}.bereiche .liste h3 button{min-height:68px}.bereiche{--zeile:69px}}
+@media(prefers-reduced-motion:reduce){.handys5 .pl,.auf{transition:none}}
 @media(scripting:none){.auf{grid-template-rows:1fr}.auf>div{visibility:visible}}
 /* Tablet mit laufender Startseite: Maße der App in --p (1 px bei 1180 px Breite), damit alles mit dem Bild wächst */
 .live{position:relative;container-type:inline-size;--spur:rgba(242,236,226,.08);--ra:#D4B47A;--rb:#F0DDB4}

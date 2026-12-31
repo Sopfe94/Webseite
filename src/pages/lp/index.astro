@@ -5,12 +5,6 @@ import TabletLive from '../../components/TabletLive.astro';
 import ProStart from '../../components/ProStart.astro';
 import Vordergrund from '../../components/Vordergrund.astro';
 import Schluss from '../../components/Schluss.astro';
-
-const DREI = [
-  ['editor', 'Karteikarten', 'Stapel anlegen, Karten frei gestalten und den Fortschritt immer im Blick behalten.', 'karteikarten'],
-  ['kalender', 'Kalender und Lernempfehlungen', 'Klausuren eintragen und sehen, welche Stapel sich jetzt lohnen.', 'kalender'],
-  ['gruppe', 'Netzwerk', 'Freunde, Gruppen, Chat und Duelle: Lernen muss nicht allein passieren.', 'gruppen'],
-];
 ---
 <Lp title="Lernpuls – Smart lernen" description="Lernpuls verbindet deine Karteikarten mit deinen Unterlagen, deinen nächsten Klausuren und deinen Freunden.">
   <section class="held"><div class="w">
@@ -18,9 +12,7 @@ const DREI = [
     <div class="buehne"><Handy bild="gruppe" klasse="h" alt="Eine Gruppe in Lernpuls" /><Handy bild="start" klasse="v" alt="Die Startseite von Lernpuls" /></div>
   </div></section>
 
-  <section class="teil"><div class="w">
-    <Vordergrund themen={DREI}><div class="kpf"><h2>Von der Karte <em>bis zur Klausur.</em></h2></div></Vordergrund>
-  </div></section>
+  <Vordergrund />
 
   <section class="teil"><div class="w">
     <div class="kpf zwei"><h2>Auf jedem <em>Gerät.</em></h2><p class="lede">Am Handy, am Tablet und am Computer. Direkt im Browser oder als App auf dem Homescreen.</p></div>

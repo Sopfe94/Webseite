@@ -1,13 +1,19 @@
 ---
 import Handy from './Handy.astro';
-/* Drei Handys als Gruppe, das gewählte Thema steht vorne (scripts/lp.js). themen: [Bild, Titel, Text, Sprungmarke] */
-const { themen } = Astro.props;
+/* Links das Menü mit fünf Bereichen, rechts fünf Handys, das gewählte steht vorne (scripts/lp.js) */
+const BEREICHE = [
+  ['lernen', 'Lernen', 'Eine Karteikarte in der Lernrunde', [['Karteikarten', 'Frei gestalten und wiederholen'], ['Auswahlfragen', 'Antworten antippen und prüfen'], ['Tagesziel und Streak', 'Jeden Tag dranbleiben']]],
+  ['unterlagen', 'Unterlagen', 'Ein Dokument im PDF-Viewer', [['Scanner', 'Blätter mit der Kamera einlesen'], ['Ordner', 'Alles nach Fächern sortiert'], ['PDF-Viewer', 'Lesen, markieren, beschriften']]],
+  ['assistent', 'KI', 'Der Lern-Assistent beantwortet eine Frage', [['Lern-Assistent', 'Antwortet aus deinen Unterlagen'], ['KI-Klausuren', 'Üben, bevor es ernst wird']]],
+  ['kalender', 'Planen', 'Der Kalender mit den nächsten Klausuren', [['Kalender', 'Klausuren und Termine im Blick'], ['Lernempfehlungen', 'Welcher Stapel sich jetzt lohnt']]],
+  ['gruppe', 'Zusammen', 'Eine Lerngruppe', [['Gruppen', 'Stapel gemeinsam lernen'], ['Chat', 'Fragen direkt klären'], ['Duelle', 'Gegen Freunde antreten']]],
+];
 ---
-<div class="vorn">
-  <div class="spalte"><slot />
-    <ul class="liste">{themen.map(([, titel, text, ziel], i) => (
-      <li class:list={[{ an: !i }]}><h3><button type="button" aria-expanded={String(!i)}>{titel}</button></h3><div class="auf"><div><p>{text}</p><a class="mehr" href={`/lp/funktionen#${ziel}`} aria-label={`Mehr dazu: ${titel}`}>Mehr dazu →</a></div></div></li>
+<section class="teil bereiche"><div class="w">
+  <div class="spalte"><div class="kpf"><h2>Mehr als nur <em>Karteikarten.</em></h2></div>
+    <ul class="liste">{BEREICHE.map(([, titel, , teile], i) => (
+      <li class:list={[{ an: !i }]}><h3><button type="button" aria-expanded={String(!i)}>{titel}</button></h3><div class="auf"><div><ul class="fk">{teile.map(([name, text]) => <li><b>{name}</b><span>{text}</span></li>)}</ul></div></div></li>
     ))}</ul>
   </div>
-  <div class="gruppe3">{themen.map(([bild, titel], i) => <div class="pl" data-p={i}><Handy bild={bild} alt={`${titel} in Lernpuls`} /></div>)}</div>
-</div>
+  <div class="handys5">{BEREICHE.map(([bild, , alt], i) => <div class="pl" data-p={i} style={`--n:${i}`}><Handy bild={bild} alt={alt} /></div>)}</div>
+</div></section>
