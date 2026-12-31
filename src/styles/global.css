@@ -334,10 +334,10 @@ html.gate-unlocked .sperre{display:none}
 }
 
 /* ---- Startseite ab Tablet: jeder Bereich füllt die Fläche unter dem Kopf und rastet beim Scrollen ein, links ein Punkt je Bereich.
-   --h = diese Fläche, --fuss = Höhe des Fußes, der sich den letzten Halt mit „Kostenlos starten“ teilt (scripts/lp.js) ---- */
+   --h = diese Fläche (dvh, nicht svh: sie wächst mit, wenn Safari auf dem iPad seine Leiste einklappt), --fuss = Höhe des Fußes, der sich den letzten Halt mit „Kostenlos starten“ teilt (scripts/lp.js) ---- */
 .punkte{display:none}
 @media(min-width:700px) and (min-height:560px){
-  html:has(.punkte){--h:calc(100svh - 84px);scroll-snap-type:y mandatory;scroll-padding-top:84px}
+  html:has(.punkte){--h:calc(100dvh - 84px);scroll-snap-type:y mandatory;scroll-padding-top:84px}
   html:has(.punkte) main>section{scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;min-height:var(--h);padding-block:0;display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
   html:has(.punkte) main>section>.w{width:100%}
   html:has(.punkte) main>.letzt{padding-block:0;min-height:calc(var(--h) - var(--fuss,247px))}
@@ -347,7 +347,7 @@ html.gate-unlocked .sperre{display:none}
   /* Einstieg: die Handys behalten Größe und Abstand nach oben, nur unten läuft je nach Höhe mehr oder weniger aus dem Bild */
   html:has(.punkte) .held{height:var(--h)}
   .held .w{height:var(--h);display:flex;flex-direction:column}.held .text{flex:none}.held .buehne{flex:0 1 auto;min-height:0}
-  .profilm{max-width:calc((var(--h) - 48px)*16/9);margin-inline:auto}
+  .profilm{max-width:calc((100svh - 132px)*16/9);margin-inline:auto}
 }
 @media(min-width:1000px) and (min-height:560px){
   .held .w{display:grid;min-height:0;align-content:end;grid-template-rows:min(var(--h),730*var(--e))}

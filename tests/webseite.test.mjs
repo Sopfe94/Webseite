@@ -751,6 +751,33 @@ browserTest('Einrasten: jeder Bereich der Startseite rastet unter dem Kopf ein u
   }
 });
 
+/* Safari auf dem iPad klappt seine Leiste beim Scrollen ein: sichtbar ist dann mehr als 100svh. Chromium kennt das nicht, deshalb steht svh hier fest auf der kleinen Höhe */
+browserTest('Einrasten: klappt Safari seine Leiste ein, füllt jeder Bereich weiter das ganze Bild und nichts vom Nachbarn ist zu sehen', async () => {
+  const p = await seite('/lp', { breite: 1180, hoehe: 680, ruhig: true });
+  for (const [width, klein, gross] of [[1180, 680, 750], [1024, 640, 705], [820, 1040, 1110], [1366, 900, 970]]) {
+    await p.setViewportSize({ width, height: klein });
+    await p.reload();
+    await p.evaluate(async (klein) => {
+      for (const l of document.querySelectorAll('link[rel=stylesheet]')) { const t = document.createElement('style'); t.textContent = (await (await fetch(l.href)).text()).replaceAll('100svh', `${klein}px`); l.replaceWith(t); }
+      for (const t of document.querySelectorAll('style')) if (t.textContent.includes('100svh')) t.textContent = t.textContent.replaceAll('100svh', `${klein}px`);
+    }, klein);
+    for (const [von, bis] of [[klein, gross], [gross, klein]]) for (let n = 0; n < 5; n++) {
+      await p.setViewportSize({ width, height: von });
+      await p.waitForTimeout(60);
+      await p.evaluate((n) => { const s = document.querySelectorAll('main>section')[n]; scrollTo({ top: s.getBoundingClientRect().top + scrollY - 84, behavior: 'instant' }); }, n);
+      await p.waitForTimeout(60);
+      await p.setViewportSize({ width, height: bis });
+      await p.waitForTimeout(350);
+      const r = await p.evaluate((n) => {
+        const b = [...document.querySelectorAll('main>section')], k = (e) => e.getBoundingClientRect(), kopf = document.querySelector('.kopf').offsetHeight;
+        return { oben: Math.abs(k(b[n]).top - kopf), vorher: n ? k(b[n - 1]).bottom - kopf : 0, unten: Math.abs((n < 4 ? k(b[n]) : k(document.querySelector('footer'))).bottom - innerHeight), an: [...document.querySelectorAll('.punkte a')].findIndex((e) => e.classList.contains('an')) };
+      }, n);
+      assert.ok(r.oben <= 1 && r.vorher <= 1 && r.unten <= 1 && r.an === n, `${width}: ${von} zu ${bis}, Bereich ${n}: ${JSON.stringify(r)}`);
+    }
+  }
+  assert.deepEqual(p.fehler, []);
+});
+
 browserTest('Einrasten: Mausrad und Pfeiltaste gehen je einen Bereich weiter, ein Punkt springt direkt hin', async () => {
   for (const [breite, hoehe] of [[1440, 800], [1180, 680]]) {
     const p = await seite('/lp', { breite, hoehe });

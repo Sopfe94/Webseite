@@ -32,17 +32,24 @@ const punkte = $$('.punkte a');
 if (punkte.length) {
   const bereiche = $$('main>section'), html = document.documentElement;
   const rastet = matchMedia('(min-width:700px) and (min-height:560px)'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
-  let sperre = 0;
+  let sperre = 0, jetzt = 0, finger = false, pruefen = false, ruhe;
   const hoehe = (i) => Math.min(bereiche[i].getBoundingClientRect().top + scrollY - kopf.offsetHeight, html.scrollHeight - innerHeight);
   const hier = () => bereiche.reduce((n, _, i) => (Math.abs(hoehe(i) - scrollY) < Math.abs(hoehe(n) - scrollY) ? i : n), 0);
-  const zeigen = () => { const n = hier(); punkte.forEach((p, i) => { p.classList.toggle('an', i === n); if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); }); };
+  const zeigen = () => { const n = jetzt = hier(); punkte.forEach((p, i) => { p.classList.toggle('an', i === n); if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); }); };
   const gehen = (i) => scrollTo({ top: hoehe(Math.max(0, Math.min(i, bereiche.length - 1))), behavior: ruhig.matches ? 'instant' : 'smooth' });
-  const messen = () => { html.style.setProperty('--fuss', html.scrollHeight - bereiche.at(-1).getBoundingClientRect().bottom - scrollY + 'px'); zeigen(); };
+  /* Klappt Safari seine Leiste ein oder aus, ändert sich die sichtbare Höhe und mit ihr jeder Bereich (global.css): danach auf demselben Bereich bleiben */
+  const halten = () => { clearTimeout(ruhe); if (pruefen) ruhe = setTimeout(() => { if (finger) return; pruefen = false; if (rastet.matches && !(visualViewport?.scale > 1.01) && Math.abs(scrollY - hoehe(hier())) > 1) scrollTo({ top: hoehe(jetzt), behavior: 'instant' }); }, 120); };
+  const messen = () => {
+    html.style.setProperty('--fuss', html.scrollHeight - bereiche.at(-1).getBoundingClientRect().bottom - scrollY + 'px');
+    pruefen = true; halten();
+  };
   punkte.forEach((p, i) => p.addEventListener('click', (e) => { e.preventDefault(); gehen(i); }));
-  addEventListener('scroll', zeigen, { passive: true });
+  addEventListener('scroll', () => { zeigen(); halten(); }, { passive: true });
+  addEventListener('touchstart', () => { finger = true; }, { passive: true });
+  for (const e of ['touchend', 'touchcancel']) addEventListener(e, (t) => { finger = t.touches.length > 0; halten(); }, { passive: true });
   addEventListener('resize', messen);
   addEventListener('load', messen);
-  messen();
+  messen(); zeigen();
   /* Eine Raste am Mausrad ist zu kurz, der Browser spränge zurück: hier geht jede Raste einen Bereich weiter. Trackpad und Finger rasten von selbst ein */
   addEventListener('wheel', (e) => {
     if (!rastet.matches || e.ctrlKey || e.deltaX || !e.wheelDeltaY || e.wheelDeltaY % 120 || e.wheelDeltaY === -3 * e.deltaY || e.target.closest('.blatt')) return;
