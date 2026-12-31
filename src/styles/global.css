@@ -318,3 +318,17 @@ html.gate-unlocked .sperre{display:none}
   .bereiche .fk{gap:20px;padding:0}.bereiche .fk b{font-size:19px}.bereiche .fk span{font-size:17px}
 }
 @media(min-width:1000px) and (max-width:1309px) and (prefers-reduced-motion:reduce){.bereiche .auf{transition:none}}
+
+/* ---- „Auf jedem Gerät.“ ab 1000 px: Text links, Geräte rechts, alles auf einen Blick ---- */
+@media(min-width:1000px){
+  /* Computer: großes Tablet, Text in einer ruhigen Spalte daneben */
+  .ger .w{--g:min(800px,(100svh - 180px)*1.36);display:grid;grid-template-columns:minmax(0,1fr) var(--g);column-gap:56px;align-items:center}
+  .ger .kpf.zwei{grid-template-columns:none;gap:22px;margin:0;align-items:start}
+  .ger .geraete{width:94%;padding-bottom:calc(var(--g)*.05)}
+  .ger .geraete .hy{--b:calc(var(--g)*.2);right:-6%}
+}
+@media(min-width:1000px) and (max-width:1309px){
+  /* iPad quer: schmalere Textspalte, die Geräte nehmen fast drei Viertel der Breite ein */
+  .ger .w{--g:min(66vw,770px,(100svh - 150px)*1.36);column-gap:40px}
+  .ger h2{font-size:min(62px,5.4vw)}.ger .lede{font-size:18px}
+}

@@ -634,7 +634,7 @@ browserTest('Dahinter: am Handy liegen die Bilder hinter dem Text, ab 700 px ble
     const r = await p.evaluate(() => {
       const k = (s) => document.querySelector(s).getBoundingClientRect(), maske = (s) => getComputedStyle(document.querySelector(s)).maskImage !== 'none';
       const b = [...document.querySelectorAll('.held .btn')].map((e) => e.getBoundingClientRect());
-      return { held: k('.held .hy.v').bottom > k('.held h1').bottom && k('.held .buehne').top < k('.held h1').top, geraet: k('.ger .geraete').top < k('.ger h2').top && k('.ger .geraete').bottom > k('.ger h2').top, pro: k('.profilm .ph .v').top < k('.profilm h2').top && k('.profilm .ph .v').left < k('.profilm h2').right && k('.profilm .ph .v').bottom > k('.profilm h2').top, maske: maske('.held .buehne') && maske('.ger .geraete'), knoepfe: b[0].top === b[1].top && b[0].right < b[1].left && b[1].right <= innerWidth - 16, quer: document.documentElement.scrollWidth <= innerWidth };
+      return { held: k('.held .hy.v').bottom > k('.held h1').bottom && k('.held .buehne').top < k('.held h1').top, geraet: k('.ger .geraete').top < k('.ger h2').top && k('.ger .geraete').bottom > k('.ger h2').top && k('.ger .geraete').left < k('.ger h2').right, pro: k('.profilm .ph .v').top < k('.profilm h2').top && k('.profilm .ph .v').left < k('.profilm h2').right && k('.profilm .ph .v').bottom > k('.profilm h2').top, maske: maske('.held .buehne') && maske('.ger .geraete'), knoepfe: b[0].top === b[1].top && b[0].right < b[1].left && b[1].right <= innerWidth - 16, quer: document.documentElement.scrollWidth <= innerWidth };
     });
     if (width < 700) assert.deepEqual(r, { held: true, geraet: true, pro: true, maske: true, knoepfe: true, quer: true }, String(width));
     else assert.ok(!r.maske && !r.geraet && r.quer, `${width}: ${JSON.stringify(r)}`);
@@ -695,6 +695,19 @@ browserTest('Bereiche: auf dem iPad quer passen Überschrift, alle fünf Bereich
       }, n);
       assert.ok(r.oben >= 0 && r.unten >= 4 && r.einzeilig && r.h2 > 8 && r.mitte > 20 && r.rechts > 12 && r.handy >= 185, `${width}x${height}/${n}: ${JSON.stringify(r)}`);
     }
+  }
+});
+
+browserTest('Auf jedem Gerät: am Computer und auf dem iPad quer passt der ganze Bereich ins Bild, Text links, Geräte rechts', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [[1000, 640], [1024, 640], [1133, 620], [1180, 680], [1194, 700], [1280, 620], [1309, 700], [1310, 700], [1366, 650], [1440, 800], [1920, 950], [2560, 1300]]) {
+    await p.setViewportSize({ width, height });
+    const r = await p.evaluate(() => {
+      const k = (s) => document.querySelector(s).getBoundingClientRect(), text = (s) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(s)); return g.getBoundingClientRect(); };
+      const hy = k('.ger .geraete .hy'), tb = k('.ger .tb'), h2 = text('.ger h2'), lede = text('.ger .lede'), rand = hy.width * 11 / 390;
+      return { hoch: Math.max(hy.bottom + rand, tb.bottom, lede.bottom) - Math.min(tb.top, h2.top), platz: innerHeight - document.querySelector('.kopf').offsetHeight, frei: tb.left - Math.max(h2.right, lede.right), rechts: innerWidth - hy.right - rand, tablet: tb.width };
+    });
+    assert.ok(r.hoch + 40 <= r.platz && r.frei >= 30 && r.rechts > 10 && r.tablet >= 600, `${width}x${height}: ${JSON.stringify(r)}`);
   }
 });
 
