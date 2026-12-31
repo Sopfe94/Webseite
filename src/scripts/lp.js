@@ -34,7 +34,7 @@ if (punkte.length) {
   const rastet = matchMedia('(min-width:700px) and (min-height:560px)'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   /* ab Tablet rollt body als fester Rahmen, nicht die Seite */
   const rahmen = document.body, fuss = $('footer');
-  let sperre = 0, jetzt = 0, ruhe;
+  let sperre = 0, jetzt = 0, faehrtBis = 0, ruhe;
   const hoehe = (i) => Math.min(bereiche[i].getBoundingClientRect().top + rahmen.scrollTop - kopf.offsetHeight, rahmen.scrollHeight - rahmen.clientHeight);
   const hier = () => { const y = rahmen.scrollTop, h = bereiche.map((_, i) => Math.abs(hoehe(i) - y)); return h.indexOf(Math.min(...h)); };
   const zeigen = () => {
@@ -43,13 +43,20 @@ if (punkte.length) {
     jetzt = n;
     punkte.forEach((p, i) => { p.classList.toggle('an', i === n); if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
   };
-  const gehen = (i, art = ruhig.matches ? 'instant' : 'smooth') => rahmen.scrollTo({ top: hoehe(Math.max(0, Math.min(i, bereiche.length - 1))), behavior: art });
+  const gehen = (i, art = ruhig.matches ? 'instant' : 'smooth') => {
+    faehrtBis = art === 'smooth' ? performance.now() + 700 : 0;
+    rahmen.scrollTo({ top: hoehe(Math.max(0, Math.min(i, bereiche.length - 1))), behavior: art });
+  };
   /* Nach dem Drehen oder Ändern der Fenstergröße auf demselben Bereich bleiben */
   const messen = () => {
     const n = jetzt;
     html.style.setProperty('--fuss', fuss.getBoundingClientRect().height + 'px');
     clearTimeout(ruhe);
-    ruhe = setTimeout(() => { if (rastet.matches && Math.abs(rahmen.scrollTop - hoehe(hier())) > 1) gehen(n, 'instant'); }, 120);
+    ruhe = setTimeout(() => {
+      /* Wer gerade weiterrollt, wird nicht zurückgeholt: erst danach prüfen */
+      if (performance.now() < faehrtBis) return messen();
+      if (rastet.matches && Math.abs(rahmen.scrollTop - hoehe(hier())) > 1) gehen(n, 'instant');
+    }, 120);
   };
   punkte[0].setAttribute('aria-current', 'true');
   punkte.forEach((p, i) => p.addEventListener('click', (e) => { e.preventDefault(); gehen(i); }));

@@ -833,3 +833,26 @@ browserTest('„Kostenlos starten“ steht ohne Card frei auf dem Hintergrund', 
     await p.context().close();
   }
 });
+
+browserTest('Profilbilder: überall der Buchstabe in Farbwelten wie in der App, keine Tierfiguren und keine graue Fläche mehr', async () => {
+  /* [Bild, x, y, Farbwelt]: Punkt links neben dem Buchstaben, wo nur die Farbwelt liegt */
+  const kopf = (o, n, x, y) => n.split(' ').map((d) => [`${o}/${d}.webp`, x, y, 'gold']);
+  const PUNKTE = [
+    ...kopf('lp-bilder', 'h-editor-dunkel h-explorer-dunkel h-fragen-dunkel h-gruppe-dunkel h-kalender-dunkel h-klausur-dunkel h-lernen-dunkel h-start-dunkel', 36, 52),
+    ...kopf('lp-bilder', 't-editor-dunkel t-explorer-dunkel t-gruppe-dunkel t-kalender-dunkel t-klausur-dunkel t-start-dunkel t-start-leer-dunkel', 41, 942),
+    ...kopf('lp-bilder', 'pro-start-leer', 46, 224),
+    ...kopf('film', 'editor editorvoll kalender gruppe chat chatleer', 66, 173), ...kopf('film', 'hKlNach hKlNach0 hOrdner hTz', 79, 208),
+    ['film/max.webp', 60, 177, 'gold'], ['film/lena.webp', 60, 177, 'salbei'], ['film/tom.webp', 60, 177, 'nacht'],
+    ['lp-bilder/h-duell-dunkel.webp', 55, 184, 'gold'], ['lp-bilder/h-duell-dunkel.webp', 544, 184, 'salbei'], ['film/duell.webp', 90, 334, 'gold'], ['film/duell.webp', 686, 334, 'salbei'],
+    ['lp-bilder/h-sieg-dunkel.webp', 255, 269, 'gold'], ['lp-bilder/h-sieg-dunkel.webp', 180, 681, 'salbei'], ['film/chat.webp', 95, 754, 'salbei'], ['film/chat.webp', 95, 900, 'nacht'],
+  ];
+  assert.deepEqual(['robo', 'panda', 'fuchs'].filter((n) => fs.existsSync(datei(`/film/${n}.webp`))), []);
+  const p = await seite('/lp');
+  const farben = await p.evaluate((l) => Promise.all(l.map(async ([n, x, y]) => {
+    const i = new Image(); i.src = '/' + n; await i.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(i, -x, -y); return [...g.getImageData(0, 0, 1, 1).data];
+  })), PUNKTE);
+  const ist = { gold: ([r, g, b]) => r > 150 && r > g && g > b + 25, salbei: ([r, g, b]) => g > 130 && g > r + 15 && g > b, nacht: ([r, g, b]) => b > 60 && b > r + 25 && b > g + 25 && r > 15 };
+  PUNKTE.forEach(([n, x, y, f], i) => assert.ok(ist[f](farben[i]), `${n} bei ${x},${y}: ${farben[i]} ist nicht ${f}`));
+  await p.context().close();
+});
