@@ -122,7 +122,8 @@ browserTest('keine Seite ist breiter als der Bildschirm, keine Fehler, immer dun
 /* [Breite, Höhe]: iPad mini, iPad, iPad Air, iPad Pro hoch und quer, Laptops, große Bildschirme */
 const GROSS = [[700, 1000], [744, 1133], [768, 1024], [820, 1180], [834, 1194], [999, 1200], [1000, 700], [1024, 768], [1024, 1366], [1133, 744], [1180, 820], [1194, 834], [1280, 720], [1366, 1024], [1440, 900], [1500, 900], [1920, 1080], [2560, 1300]];
 
-/* Wunsch: die Handys stehen groß im Einstieg, links, rechts und oben ganz im Bild, nur unten laufen sie aus dem Bereich */
+/* Wunsch: die Handys stehen groß im Einstieg, links, rechts und oben ganz im Bild, nur unten laufen sie aus dem Bereich.
+   Am Handy liegen sie hinter dem Text und laufen dort ins Dunkle aus (siehe „Dahinter“) */
 browserTest('Startseite: beide Handys sind groß und nur unten angeschnitten', async () => {
   const p = await seite('/lp', { ruhig: true });
   for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], [600, 900], ...GROSS]) {
@@ -132,7 +133,7 @@ browserTest('Startseite: beide Handys sind groß und nur unten angeschnitten', a
       const rechts = Math.max(...zeilen.map((z) => z.right)), taten = q('.held .taten').getBoundingClientRect().bottom;
       return { schnitt: getComputedStyle(q('.held')).overflowY, breit: q('.held .hy.v').offsetWidth, handys: [...document.querySelectorAll('.held .hy')].map((e) => {
         const b = e.getBoundingClientRect(), rand = b.width * 0.03;
-        return { links: b.left - rand >= 0, rechts: b.right + rand <= document.documentElement.clientWidth, oben: b.top - rand >= kopf.bottom, unten: b.bottom > held.bottom, frei: innerWidth < 1000 ? b.top - rand > taten : b.left - rand > rechts };
+        return { links: b.left - rand >= 0, rechts: b.right + rand <= document.documentElement.clientWidth, oben: b.top - rand >= kopf.bottom, unten: innerWidth < 700 || b.bottom > held.bottom, frei: innerWidth < 700 || (innerWidth < 1000 ? b.top - rand > taten : b.left - rand > rechts) };
       }) };
     });
     const wo = `${width}x${height}`;
@@ -504,9 +505,10 @@ browserTest('Lernpuls Pro: Handy oben und seitlich ganz im Bild, Text und Button
       return { bild: k(document.querySelector('.profilm')), handy: q('.ph .v'), h2: text('h2'), satz: text('p'), knopf: q('.btn'), schrift: parseFloat(getComputedStyle(document.querySelector('.profilm p')).fontSize) };
     });
     const { bild, handy, h2, satz, knopf } = r, m = `${width}: ${JSON.stringify(r)}`;
-    assert.ok(handy.left > bild.left + 4 && handy.right < bild.right - 4 && handy.top > bild.top + 4 && handy.bottom > bild.bottom, m);
+    assert.ok(handy.left > bild.left + 4 && handy.right < bild.right - 4 && handy.top > bild.top + 4 && (width < 700 || handy.bottom > bild.bottom), m);
     assert.ok(h2.bottom <= satz.top + 6 && satz.bottom < knopf.top && knopf.bottom < bild.bottom - 8 && knopf.bottom - knopf.top >= 44, m);
-    for (const t of [h2, satz, knopf]) assert.ok(t.right < bild.right - 4 && t.left > bild.left + 4 && (width < 700 ? t.bottom < handy.top : t.left > handy.right), m);
+    for (const t of [h2, satz, knopf]) assert.ok(t.right < bild.right - 4 && t.left > bild.left + 4 && (width < 700 || t.left > handy.right), m);
+    if (width < 700) assert.ok(h2.top > handy.top + (handy.right - handy.left) * 0.8, m);
     assert.ok(r.schrift >= 15, m);
   }
 });
@@ -620,6 +622,46 @@ browserTest('Bereiche: Menü links, Handys rechts daneben ganz im Bild, beim Wec
       hoehen.add(r.hoehe);
     }
     assert.equal(hoehen.size, 1, `${width}: Höhe springt ${[...hoehen]}`);
+  }
+});
+
+/* Freigegebene Handy-Fassung „Dahinter“: die Bilder liegen hinter dem Text und laufen nach unten ins Dunkle aus */
+const HANDY = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 900], [699, 900], [667, 375]];
+browserTest('Dahinter: am Handy liegen die Bilder hinter dem Text, ab 700 px bleibt alles wie vorher', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [...HANDY, [700, 1000], [820, 1180], [1310, 820]]) {
+    await p.setViewportSize({ width, height });
+    const r = await p.evaluate(() => {
+      const k = (s) => document.querySelector(s).getBoundingClientRect(), maske = (s) => getComputedStyle(document.querySelector(s)).maskImage !== 'none';
+      const b = [...document.querySelectorAll('.held .btn')].map((e) => e.getBoundingClientRect());
+      return { held: k('.held .hy.v').bottom > k('.held h1').bottom && k('.held .buehne').top < k('.held h1').top, geraet: k('.ger .geraete').top < k('.ger h2').top && k('.ger .geraete').bottom > k('.ger h2').top, pro: k('.profilm .ph .v').top < k('.profilm h2').top && k('.profilm .ph .v').left < k('.profilm h2').right && k('.profilm .ph .v').bottom > k('.profilm h2').top, maske: maske('.held .buehne') && maske('.ger .geraete'), knoepfe: b[0].top === b[1].top && b[0].right < b[1].left && b[1].right <= innerWidth - 16, quer: document.documentElement.scrollWidth <= innerWidth };
+    });
+    if (width < 700) assert.deepEqual(r, { held: true, geraet: true, pro: true, maske: true, knoepfe: true, quer: true }, String(width));
+    else assert.ok(!r.maske && !r.geraet && r.quer, `${width}: ${JSON.stringify(r)}`);
+  }
+});
+
+browserTest('Dahinter: der Text bleibt vor den Bildern gut lesbar', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  await p.addStyleTag({ content: '.kopf{position:static!important}' });
+  for (const [width, height] of HANDY.slice(0, 6)) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+    for (const [s, mind] of [['.held h1', 3], ['.held .lede', 4.5], ['.ger h2', 3], ['.ger .lede', 4.5], ['.profilm h2', 3], ['.profilm p', 4.5]]) {
+      await p.locator(s).evaluate((e) => { e.scrollIntoView({ block: 'center', behavior: 'instant' }); });
+      await p.waitForTimeout(60);
+      /* Schrift ausblenden und den Hintergrund genau unter den Zeilen messen */
+      const [clip, farbe] = await p.locator(s).evaluate((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), c = getComputedStyle(e).color; e.style.opacity = 0; return [{ x: b.x, y: b.y, width: b.width, height: b.height }, c.match(/[\d.]+/g).slice(0, 3).map(Number)]; });
+      const bild = (await p.screenshot({ clip })).toString('base64');
+      const zuHell = await p.locator(s).evaluate(async (e, [bild, farbe, mind]) => {
+        e.style.opacity = ''; const i = new Image(); i.src = 'data:image/png;base64,' + bild; await i.decode();
+        const x = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d'); x.drawImage(i, 0, 0);
+        const d = x.getImageData(0, 0, i.width, i.height).data, L = (r, g, b) => [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, j) => a + v * [0.2126, 0.7152, 0.0722][j], 0), t = L(...farbe) + 0.05;
+        let n = 0; for (let j = 0; j < d.length; j += 4) if (t / (L(d[j], d[j + 1], d[j + 2]) + 0.05) < mind) n++;
+        return n / (d.length / 4);
+      }, [bild, farbe, mind]);
+      assert.ok(zuHell < 0.01, `${width} ${s}: ${(zuHell * 100).toFixed(1)} % der Fläche zu hell`);
+    }
   }
 });
 
