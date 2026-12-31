@@ -680,6 +680,24 @@ browserTest('Startseite: beide Sätze der Überschrift stehen je in einer eigene
   }
 });
 
+/* [Breite, Höhe] = sichtbare Fläche in Safari auf dem iPad quer, mit Tableiste und Lesezeichen */
+browserTest('Bereiche: auf dem iPad quer passen Überschrift, alle fünf Bereiche und große Handys ganz ins Bild', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [[1000, 640], [1024, 640], [1133, 620], [1180, 680], [1194, 700], [1309, 700]]) {
+    await p.setViewportSize({ width, height });
+    for (let n = 0; n < 5; n++) {
+      const r = await p.evaluate((n) => {
+        const v = document.querySelector('.bereiche'), k = (e) => e.getBoundingClientRect(), text = (e) => { const g = document.createRange(); g.selectNodeContents(e); return k(g); };
+        v.querySelectorAll('.liste button')[n].click();
+        const kopf = document.querySelector('.kopf').offsetHeight; scrollTo({ top: k(v.querySelector('h2')).top + scrollY - kopf - 16, behavior: 'instant' });
+        const hy = [...v.querySelectorAll('.pl')].map(k), h2 = text(v.querySelector('h2')), menue = [...v.querySelectorAll('.liste button')].map(text), fk = [...v.querySelectorAll('.liste>li.an .fk b,.liste>li.an .fk span')].map(text), links = Math.min(...hy.map((h) => h.left));
+        return { oben: Math.min(h2.top, ...hy.map((h) => h.top)) - kopf, unten: innerHeight - Math.max(k(v.querySelector('.liste')).bottom, ...hy.map((h) => h.bottom), ...fk.map((f) => f.bottom)), einzeilig: h2.height < 100, h2: links - h2.right, mitte: Math.min(...fk.map((f) => f.left)) - Math.max(...menue.map((m) => m.right)), rechts: links - Math.max(...fk.map((f) => f.right)), handy: v.querySelector('.pl').offsetWidth };
+      }, n);
+      assert.ok(r.oben >= 0 && r.unten >= 4 && r.einzeilig && r.h2 > 8 && r.mitte > 20 && r.rechts > 12 && r.handy >= 185, `${width}x${height}/${n}: ${JSON.stringify(r)}`);
+    }
+  }
+});
+
 browserTest('„Kostenlos starten“ steht ohne Card frei auf dem Hintergrund', async () => {
   for (const weg of ['/lp', '/lp/funktionen', '/lp/screenshots', '/lp/faq', '/lp/mission']) {
     const p = await seite(weg, { ruhig: true });

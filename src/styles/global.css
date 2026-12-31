@@ -304,3 +304,17 @@ html.gate-unlocked .sperre{display:none}
   .profilm .text p{margin-bottom:20px}
 }
 @media(max-width:339px){.ger .kpf{margin-top:-78px}.held .btn{padding:0 4px;font-size:15px}}
+
+/* ---- „Mehr als nur Karteikarten.“ auf dem iPad quer: Menü links, Funktionen in der Mitte, Handys rechts, alles auf einen Blick ---- */
+@media(min-width:1000px) and (max-width:1309px){
+  .bereiche .w{--b:min(18.5vw,220px,(100svh - 128px)/2.46);grid-template-columns:minmax(0,1fr) calc(var(--b)*2.2);grid-template-rows:auto 1fr;column-gap:40px;row-gap:0;align-items:start}
+  .bereiche .spalte{display:contents}
+  .bereiche .kpf{grid-column:1;margin-bottom:30px}.bereiche h2{font-size:min(62px,5.2vw);white-space:nowrap}
+  .bereiche .handys5{grid-column:2;grid-row:1/3}
+  .bereiche .liste{position:relative;min-height:0}
+  .bereiche .liste>li{width:min(220px,18.6vw)}.bereiche .liste h3 button{min-height:72px}
+  .bereiche .auf{position:absolute;left:calc(min(220px,18.6vw) + 44px);right:0;top:20px;grid-template-rows:1fr;opacity:0;transition:opacity .35s}
+  .bereiche .auf>div{transition:none}.bereiche .an .auf{opacity:1}
+  .bereiche .fk{gap:20px;padding:0}.bereiche .fk b{font-size:19px}.bereiche .fk span{font-size:17px}
+}
+@media(min-width:1000px) and (max-width:1309px) and (prefers-reduced-motion:reduce){.bereiche .auf{transition:none}}
