@@ -698,6 +698,23 @@ browserTest('Bereiche: auf dem iPad quer passen Überschrift, alle fünf Bereich
   }
 });
 
+browserTest('Bereiche: auf niedrigen Monitoren bleibt die Anordnung vom Computer, mit Abstand zum Menü und zum nächsten Bereich', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [[1310, 620], [1366, 600], [1366, 650], [1366, 739], [1366, 740], [1440, 700], [1440, 800], [1536, 730], [1920, 858], [1440, 860], [1440, 880], [1440, 900], [1920, 950]]) {
+    await p.setViewportSize({ width, height });
+    for (let n = 0; n < 5; n++) {
+      const r = await p.evaluate((n) => {
+        const v = document.querySelector('.bereiche'), k = (e) => e.getBoundingClientRect(), text = (e) => { const g = document.createRange(); g.selectNodeContents(e); return k(g); };
+        const knoepfe = [...v.querySelectorAll('.liste button')]; knoepfe[n].click();
+        const kopf = document.querySelector('.kopf').offsetHeight; scrollTo({ top: k(v).top + scrollY - kopf, behavior: 'instant' });
+        const hy = [...v.querySelectorAll('.pl')].map(k), h2 = text(v.querySelector('h2')), fk = [...v.querySelectorAll('.liste>li.an .fk b,.liste>li.an .fk span')], l = k(v.querySelector('.liste'));
+        return { oben: Math.min(h2.top, ...hy.map((h) => h.top)) - kopf, unten: innerHeight - Math.max(l.bottom, ...hy.map((h) => h.bottom)), darunter: Math.min(...fk.map((e) => text(e).top)) - text(knoepfe[n]).bottom, passt: l.bottom - k(v.querySelectorAll('.liste>li')[4]).bottom, h2: Math.min(...hy.map((h) => h.left)) - h2.right, knopf: Math.min(...knoepfe.map((b) => b.offsetHeight)), schrift: Math.min(...fk.map((e) => parseFloat(getComputedStyle(e).fontSize))), handy: v.querySelector('.pl').offsetWidth };
+      }, n);
+      assert.ok(r.oben >= 32 && r.unten >= 32 && r.darunter >= 0 && r.passt >= -0.5 && r.h2 > 8 && r.knopf >= 44 && r.schrift >= 15 && r.handy >= 165, `${width}x${height}/${n}: ${JSON.stringify(r)}`);
+    }
+  }
+});
+
 browserTest('Auf jedem Gerät: am Computer und auf dem iPad quer passt der ganze Bereich ins Bild, Text links, Geräte rechts', async () => {
   const p = await seite('/lp', { ruhig: true });
   for (const [width, height] of [[1000, 640], [1024, 640], [1133, 620], [1180, 680], [1194, 700], [1280, 620], [1309, 700], [1310, 700], [1366, 650], [1440, 800], [1920, 950], [2560, 1300]]) {
