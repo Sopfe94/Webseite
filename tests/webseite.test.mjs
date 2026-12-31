@@ -566,7 +566,7 @@ browserTest('Lernpuls Pro: läuft bei jeder Breite an', async () => {
 test('Bereiche: Überschrift, fünf Bereiche und ihre Funktionen stehen im HTML', () => {
   const h = html('/lp'), t = h.slice(h.indexOf('teil bereiche'), h.indexOf('</section>', h.indexOf('teil bereiche')));
   assert.match(t, /<h2>Mehr als nur <em>Karteikarten\.<\/em><\/h2>/);
-  assert.doesNotMatch(h, /bis zur Klausur/);
+  assert.doesNotMatch(h, /Von der Karte bis zur Klausur/);
   assert.deepEqual([...t.matchAll(/<button[^>]*>([^<]+)</g)].map((m) => m[1]), ['Lernen', 'Unterlagen', 'KI', 'Planen', 'Zusammen']);
   assert.deepEqual([...t.matchAll(/<b>([^<]+)<\/b><span>[^<]+/g)].map((m) => m[1]), ['Karteikarten', 'Auswahlfragen', 'Tagesziel und Streak', 'Scanner', 'Ordner', 'PDF-Viewer', 'Lern-Assistent', 'KI-Klausuren', 'Kalender', 'Lernempfehlungen', 'Gruppen', 'Chat', 'Duelle']);
 });
@@ -662,6 +662,21 @@ browserTest('Dahinter: der Text bleibt vor den Bildern gut lesbar', async () => 
       }, [bild, farbe, mind]);
       assert.ok(zuHell < 0.01, `${width} ${s}: ${(zuHell * 100).toFixed(1)} % der Fläche zu hell`);
     }
+  }
+});
+
+test('Startseite: Überschrift und Text im Einstieg', () => {
+  const h = html('/lp');
+  assert.match(h, /<h1>Alles zum Lernen\. <em>An einem Ort\.<\/em><\/h1>/);
+  assert.match(h, /<\/h1><p class="lede">Scannen, fragen, üben, duellieren: Lernpuls begleitet dich vom ersten Arbeitsblatt bis zur Klausur, und deine Daten bleiben in deinem Google Drive\.<\/p>/);
+});
+
+browserTest('Startseite: beide Sätze der Überschrift stehen je in einer eigenen Zeile', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [...HANDY, ...GROSS]) {
+    await p.setViewportSize({ width, height });
+    const z = await p.evaluate(() => { const h = document.querySelector('.held h1'); return [h.firstChild, h.querySelector('em').firstChild].map((n) => { const g = document.createRange(); g.setStart(n, 0); g.setEnd(n, n.data.trimEnd().length); return [...new Set([...g.getClientRects()].map((r) => Math.round(r.top)))]; }); });
+    assert.ok(z[0].length === 1 && z[1].length === 1 && z[1][0] > z[0][0], `${width}: ${JSON.stringify(z)}`);
   }
 });
 

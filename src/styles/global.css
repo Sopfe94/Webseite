@@ -67,7 +67,7 @@ em{font-style:italic;color:var(--acc)}
 .held::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 46% at 100% 92%,var(--glanz),transparent 72%),radial-gradient(60% 34% at 0% 72%,var(--glanz2),transparent 74%);-webkit-mask:linear-gradient(#000 50%,transparent 97%);mask:linear-gradient(#000 50%,transparent 97%)}
 /* Abschluss unter den Handys: gerade goldene Linie, am Computer am hellsten unter den Handys */
 .held::after{content:"";position:absolute;inset:auto 0 0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(212,180,122,.5) 20%,#F0DDB4 50%,rgba(212,180,122,.5) 80%,transparent)}
-.held .w{position:relative}.held .text{padding-top:34px}
+.held .w{position:relative}.held .text{padding-top:34px}.held h1 em{display:block;width:fit-content}
 .held .lede{margin-top:20px}.taten{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .held .buehne{position:relative;height:calc(var(--f)*2.05);margin-top:44px;perspective:1500px}
 .held .hy{left:50%;--l:calc(var(--f)*(var(--ab) + .88)/-2)}.held .hy.v{--b:var(--f);top:calc(var(--f)*.06);margin-left:var(--l);transform:rotateX(8deg) rotateY(20deg) rotateZ(-6deg)}
@@ -251,7 +251,7 @@ footer .recht{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-siz
   .galerie.handy{grid-template-columns:repeat(4,1fr);gap:64px 30px}footer ul{display:flex;justify-content:space-between;align-items:center}
   .faqzwei{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:80px;align-items:start}.faqzwei .sk{position:sticky;top:84px}.faqzwei .faq{padding-top:92px}.faqzwei .prosa{padding-top:96px}
 }
-@media(min-width:1000px) and (max-width:1309px){.held .lede{max-width:min(400px,100%)}}
+@media(min-width:1000px) and (max-width:1309px){.held .lede{max-width:min(370px,100%)}}
 @media(prefers-reduced-motion:no-preference){
   .held .hy{animation:auf 1.6s cubic-bezier(.16,1,.3,1) backwards}.held .hy.h{animation-delay:.15s}
   @keyframes auf{from{translate:0 420px;rotate:7deg;opacity:0}}
