@@ -306,7 +306,7 @@ html.gate-unlocked .sperre{display:none}
 @media(max-width:339px){.ger .kpf{margin-top:-78px}.held .btn{padding:0 4px;font-size:15px}}
 
 /* ---- „Mehr als nur Karteikarten.“ auf dem iPad quer: Menü links, Funktionen in der Mitte, Handys rechts, alles auf einen Blick ---- */
-@media(min-width:1000px) and (max-width:1309px){
+@media(min-width:1000px) and (max-width:1309px),(min-width:1310px) and (max-height:859px){
   .bereiche .w{--b:min(18.5vw,220px,(100svh - 128px)/2.46);grid-template-columns:minmax(0,1fr) calc(var(--b)*2.2);grid-template-rows:auto 1fr;column-gap:40px;row-gap:0;align-items:start}
   .bereiche .spalte{display:contents}
   .bereiche .kpf{grid-column:1;margin-bottom:30px}.bereiche h2{font-size:min(62px,5.2vw);white-space:nowrap}
@@ -317,7 +317,7 @@ html.gate-unlocked .sperre{display:none}
   .bereiche .auf>div{transition:none}.bereiche .an .auf{opacity:1}
   .bereiche .fk{gap:20px;padding:0}.bereiche .fk b{font-size:19px}.bereiche .fk span{font-size:17px}
 }
-@media(min-width:1000px) and (max-width:1309px) and (prefers-reduced-motion:reduce){.bereiche .auf{transition:none}}
+@media(min-width:1000px) and (max-width:1309px) and (prefers-reduced-motion:reduce),(min-width:1310px) and (max-height:859px) and (prefers-reduced-motion:reduce){.bereiche .auf{transition:none}}
 
 /* ---- „Auf jedem Gerät.“ ab 1000 px: Text links, Geräte rechts, alles auf einen Blick ---- */
 @media(min-width:1000px){
@@ -331,4 +331,25 @@ html.gate-unlocked .sperre{display:none}
   /* iPad quer: schmalere Textspalte, die Geräte nehmen fast drei Viertel der Breite ein */
   .ger .w{--g:min(66vw,770px,(100svh - 150px)*1.36);column-gap:40px}
   .ger h2{font-size:min(62px,5.4vw)}.ger .lede{font-size:18px}
+}
+
+/* ---- Startseite ab Tablet: jeder Bereich füllt die Fläche unter dem Kopf und rastet beim Scrollen ein, links ein Punkt je Bereich.
+   --h = diese Fläche, --fuss = Höhe des Fußes, der sich den letzten Halt mit „Kostenlos starten“ teilt (scripts/lp.js) ---- */
+.punkte{display:none}
+@media(min-width:700px) and (min-height:560px){
+  html:has(.punkte){--h:calc(100svh - 84px);scroll-snap-type:y mandatory;scroll-padding-top:84px}
+  html:has(.punkte) main>section{scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;min-height:var(--h);padding-block:0;display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
+  html:has(.punkte) main>section>.w{width:100%}
+  html:has(.punkte) main>.letzt{padding-block:0;min-height:calc(var(--h) - var(--fuss,247px))}
+  /* Aussehen wie auf der Funktionen-Seite (.weg3) */
+  .punkte{position:fixed;z-index:5;left:0;top:calc(50% + 42px);display:grid;transform:translateY(-50%)}
+  .punkte a{display:block;padding:4.5px 14px 4.5px 18px}.punkte i{display:block;width:4px;height:4px;border-radius:9px;background:var(--edge2);transition:height .3s,background .3s}.punkte .an i{height:20px;background:var(--acc)}.punkte a:hover i{background:var(--acc)}
+  /* Einstieg: die Handys behalten Größe und Abstand nach oben, nur unten läuft je nach Höhe mehr oder weniger aus dem Bild */
+  html:has(.punkte) .held{height:var(--h)}
+  .held .w{height:var(--h);display:flex;flex-direction:column}.held .text{flex:none}.held .buehne{flex:0 1 auto;min-height:0}
+  .profilm{max-width:calc((var(--h) - 48px)*16/9);margin-inline:auto}
+}
+@media(min-width:1000px) and (min-height:560px){
+  .held .w{display:grid;min-height:0;align-content:end;grid-template-rows:min(var(--h),730*var(--e))}
+  .held .buehne{height:min(var(--h),730*var(--e))}.held .text{translate:0 calc(max(0px,var(--h) - 730*var(--e))/-2)}
 }

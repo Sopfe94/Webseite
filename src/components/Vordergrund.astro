@@ -9,7 +9,7 @@ const BEREICHE = [
   ['gruppe', 'Zusammen', 'Eine Lerngruppe', [['Gruppen', 'Stapel gemeinsam lernen'], ['Chat', 'Fragen direkt klären'], ['Duelle', 'Gegen Freunde antreten']]],
 ];
 ---
-<section class="teil bereiche"><div class="w">
+<section class="teil bereiche" id="bereiche"><div class="w">
   <div class="spalte"><div class="kpf"><h2>Mehr als nur <em>Karteikarten.</em></h2></div>
     <ul class="liste">{BEREICHE.map(([, titel, , teile], i) => (
       <li class:list={[{ an: !i }]}><h3><button type="button" aria-expanded={String(!i)}>{titel}</button></h3><div class="auf"><div><ul class="fk">{teile.map(([name, text]) => <li><b>{name}</b><span>{text}</span></li>)}</ul></div></div></li>

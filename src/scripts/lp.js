@@ -27,6 +27,32 @@ function rollen() {
 addEventListener('scroll', rollen, { passive: true });
 rollen();
 
+/* Übersicht ab Tablet: Bereiche rasten ein (global.css), links zeigt ein Punkt je Bereich, wo man ist */
+const punkte = $$('.punkte a');
+if (punkte.length) {
+  const bereiche = $$('main>section'), html = document.documentElement;
+  const rastet = matchMedia('(min-width:700px) and (min-height:560px)'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  let sperre = 0;
+  const hoehe = (i) => Math.min(bereiche[i].getBoundingClientRect().top + scrollY - kopf.offsetHeight, html.scrollHeight - innerHeight);
+  const hier = () => bereiche.reduce((n, _, i) => (Math.abs(hoehe(i) - scrollY) < Math.abs(hoehe(n) - scrollY) ? i : n), 0);
+  const zeigen = () => { const n = hier(); punkte.forEach((p, i) => { p.classList.toggle('an', i === n); if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); }); };
+  const gehen = (i) => scrollTo({ top: hoehe(Math.max(0, Math.min(i, bereiche.length - 1))), behavior: ruhig.matches ? 'instant' : 'smooth' });
+  const messen = () => { html.style.setProperty('--fuss', html.scrollHeight - bereiche.at(-1).getBoundingClientRect().bottom - scrollY + 'px'); zeigen(); };
+  punkte.forEach((p, i) => p.addEventListener('click', (e) => { e.preventDefault(); gehen(i); }));
+  addEventListener('scroll', zeigen, { passive: true });
+  addEventListener('resize', messen);
+  addEventListener('load', messen);
+  messen();
+  /* Eine Raste am Mausrad ist zu kurz, der Browser spränge zurück: hier geht jede Raste einen Bereich weiter. Trackpad und Finger rasten von selbst ein */
+  addEventListener('wheel', (e) => {
+    if (!rastet.matches || e.ctrlKey || e.deltaX || !e.wheelDeltaY || e.wheelDeltaY % 120 || e.wheelDeltaY === -3 * e.deltaY || e.target.closest('.blatt')) return;
+    e.preventDefault();
+    if (e.timeStamp < sperre) return;
+    sperre = e.timeStamp + 700;
+    gehen(hier() + Math.sign(e.deltaY));
+  }, { passive: false });
+}
+
 /* Übersicht: gewählten Bereich und sein Handy nach vorne holen, durch Tippen auf Menü oder Handy oder durch Wischen */
 const buehne = $('.handys5');
 if (buehne) {

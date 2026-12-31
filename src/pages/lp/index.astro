@@ -5,21 +5,24 @@ import TabletLive from '../../components/TabletLive.astro';
 import ProStart from '../../components/ProStart.astro';
 import Vordergrund from '../../components/Vordergrund.astro';
 import Schluss from '../../components/Schluss.astro';
+/* Punkte am linken Rand, ab Tablet rastet jeder Bereich ein (scripts/lp.js) */
+const BEREICHE = [['einstieg', 'Anfang'], ['bereiche', 'Mehr als nur Karteikarten'], ['geraete', 'Auf jedem Gerät'], ['pro', 'Lernpuls Pro'], ['starten', 'Kostenlos starten']];
 ---
 <Lp title="Lernpuls – Smart lernen" description="Lernpuls verbindet deine Karteikarten mit deinen Unterlagen, deinen nächsten Klausuren und deinen Freunden.">
-  <section class="held"><div class="w">
+  <nav class="punkte" aria-label="Bereiche der Seite">{BEREICHE.map(([id, name], i) => <a href={`#${id}`} aria-label={name} class:list={[{ an: !i }]}><i></i></a>)}</nav>
+  <section class="held" id="einstieg"><div class="w">
     <div class="text"><h1>Alles zum Lernen. <em>An einem Ort.</em></h1><p class="lede">Scannen, fragen, üben, duellieren: Lernpuls begleitet dich vom ersten Arbeitsblatt bis zur Klausur, und deine Daten bleiben in deinem Google Drive.</p><div class="taten"><a class="btn" href="/lernpuls">Jetzt loslegen</a><a class="btn still" href="/lp/funktionen">Alle Funktionen</a></div></div>
     <div class="buehne"><Handy bild="gruppe" klasse="h" alt="Eine Gruppe in Lernpuls" /><Handy bild="start" klasse="v" alt="Die Startseite von Lernpuls" /></div>
   </div></section>
 
   <Vordergrund />
 
-  <section class="teil ger"><div class="w">
+  <section class="teil ger" id="geraete"><div class="w">
     <div class="kpf zwei"><h2>Auf jedem <em>Gerät.</em></h2><p class="lede">Am Handy, am Tablet und am Computer. Direkt im Browser oder als App auf dem Homescreen.</p></div>
     <div class="geraete"><TabletLive alt="Lernpuls auf dem Tablet" /><Handy bild="lernen" alt="Lernpuls auf dem Handy" /></div>
   </div></section>
 
-  <section class="teil"><div class="w">
+  <section class="teil" id="pro"><div class="w">
     <ProStart />
   </div></section>
   <Schluss />

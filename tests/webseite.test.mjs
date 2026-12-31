@@ -711,6 +711,57 @@ browserTest('Auf jedem Gerät: am Computer und auf dem iPad quer passt der ganze
   }
 });
 
+/* Einrasten auf Tablet und Computer: jeder Bereich füllt genau die Fläche unter dem Kopf [Breite, sichtbare Höhe] */
+const RASTEN = [[744, 1050], [820, 1040], [834, 1100], [1024, 1270], [1024, 640], [1133, 620], [1180, 680], [1194, 700], [1280, 620], [1366, 650], [1366, 900], [1440, 800], [1536, 730], [1920, 950], [2560, 1300]];
+browserTest('Einrasten: jeder Bereich der Startseite rastet unter dem Kopf ein und passt ganz ins Bild', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of RASTEN) {
+    await p.setViewportSize({ width, height });
+    await p.waitForTimeout(60);
+    const r = await p.evaluate(async () => {
+      const kopf = document.querySelector('.kopf').offsetHeight, b = [...document.querySelectorAll('main>section')], aus = [];
+      for (const [i, s] of b.entries()) {
+        /* absichtlich 40 px daneben: der Browser muss selbst einrasten */
+        scrollTo({ top: s.getBoundingClientRect().top + scrollY - kopf + (i ? -40 : 40), behavior: 'instant' });
+        await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+        const k = s.getBoundingClientRect(), teile = [...s.querySelectorAll(i ? 'h2,p,.btn,.pl,.tb,.hy,.film,.liste' : 'h1,p,.btn')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.getBoundingClientRect());
+        aus.push({ i, daneben: Math.round((i === b.length - 1 ? document.querySelector('footer').getBoundingClientRect().bottom - innerHeight : k.top - kopf) * 10) / 10, oben: Math.min(...teile.map((t) => t.top)) - kopf, unten: innerHeight - Math.max(...teile.map((t) => t.bottom)), voll: i === b.length - 1 || Math.abs(k.height - (innerHeight - kopf)) <= 1, punkt: [...document.querySelectorAll('.punkte a')].map((e) => (e.classList.contains('an') ? 1 : 0)).join('') });
+      }
+      return aus;
+    });
+    assert.equal(r.length, 5);
+    for (const x of r) assert.ok(Math.abs(x.daneben) <= 1 && x.oben >= 16 && x.unten >= 8 && x.voll && x.punkt === '00000'.split('').map((_, i) => (i === x.i ? 1 : 0)).join(''), `${width}x${height}: ${JSON.stringify(x)}`);
+  }
+});
+
+browserTest('Einrasten: Mausrad und Pfeiltaste gehen je einen Bereich weiter, ein Punkt springt direkt hin', async () => {
+  for (const [breite, hoehe] of [[1440, 800], [1180, 680]]) {
+    const p = await seite('/lp', { breite, hoehe });
+    const bei = (n) => p.waitForFunction((n) => { const s = document.querySelectorAll('main>section')[n]; return Math.abs(s.getBoundingClientRect().top - document.querySelector('.kopf').offsetHeight) <= 1 && document.querySelectorAll('.punkte a')[n].classList.contains('an'); }, n);
+    await bei(0);
+    await p.mouse.move(breite / 2, hoehe / 2);
+    for (const n of [1, 2, 3]) { await p.mouse.wheel(0, 120); await bei(n); await p.waitForTimeout(500); await bei(n); }
+    await p.mouse.wheel(0, -120); await bei(2); await p.waitForTimeout(500);
+    await p.keyboard.press('ArrowDown'); await bei(3); await p.waitForTimeout(500);
+    await p.locator('.punkte a').nth(1).click(); await bei(1);
+    await p.waitForTimeout(500);
+    for (let i = 0; i < 5; i++) { await p.mouse.wheel(0, 120); await p.waitForTimeout(900); }
+    assert.ok(await p.evaluate(() => Math.abs(document.querySelector('footer').getBoundingClientRect().bottom - innerHeight) <= 1), 'am Ende ist der Fuß ganz zu sehen');
+    assert.deepEqual(p.fehler, []);
+    await p.context().close();
+  }
+});
+
+browserTest('Einrasten: Punkte stehen links neben dem Inhalt, sehen aus wie auf der Funktionen-Seite, am Handy gibt es beides nicht', async () => {
+  const p = await seite('/lp', { ruhig: true });
+  for (const [width, height] of [...RASTEN, [390, 844], [699, 900], [844, 390], [932, 430]]) {
+    await p.setViewportSize({ width, height });
+    const r = await p.evaluate(() => { const n = document.querySelector('.punkte'), i = [...n.querySelectorAll('i')].map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }), b = n.getBoundingClientRect(); return { da: n.checkVisibility(), rast: getComputedStyle(document.documentElement).scrollSnapType, i, links: b.left, frei: Math.min(...[...document.querySelectorAll('main h1,main h2,main .liste')].map((e) => e.getBoundingClientRect().left)) - Math.max(...[...n.querySelectorAll('i')].map((e) => e.getBoundingClientRect().right)) }; });
+    if (width < 700 || height < 560) assert.ok(!r.da && r.rast === 'none', `${width}: ${JSON.stringify(r)}`);
+    else { assert.ok(r.da && r.rast === 'y mandatory' && r.links >= 0 && r.frei >= 8, `${width}: ${JSON.stringify(r)}`); assert.deepEqual(r.i, [[4, 20], [4, 4], [4, 4], [4, 4], [4, 4]]); }
+  }
+});
+
 browserTest('„Kostenlos starten“ steht ohne Card frei auf dem Hintergrund', async () => {
   for (const weg of ['/lp', '/lp/funktionen', '/lp/screenshots', '/lp/faq', '/lp/mission']) {
     const p = await seite(weg, { ruhig: true });
