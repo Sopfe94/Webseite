@@ -85,6 +85,8 @@ async function seite(weg, { breite = 390, hoehe = 844, modus = 'dark', offen = t
   const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, colorScheme: modus, reducedMotion: ruhig ? 'reduce' : 'no-preference' });
   c.setDefaultTimeout(6000);
   if (offen) await c.addInitScript(() => localStorage.setItem('ga_site_unlocked', '1'));
+  /* Was rollt: auf der Startseite ab Tablet ein eigener Rahmen (body), sonst die Seite */
+  await c.addInitScript(() => { window.roller = () => (getComputedStyle(document.body).overflowY === 'auto' ? document.body : document.scrollingElement); });
   const p = await c.newPage();
   p.fehler = [];
   p.on('pageerror', (e) => p.fehler.push(e.message));
@@ -202,7 +204,7 @@ browserTest('das Handy-Menü führt auf jede Seite und ist danach zu', async () 
   await p.click('#menue');
   await p.setViewportSize({ width: 1310, height: 800 });
   await p.mouse.wheel(0, 600);
-  await p.waitForFunction(() => scrollY > 100);
+  await p.waitForFunction(() => roller().scrollTop > 100);
 });
 
 /* Funktionen: ein Scroll-Film mit zwölf Szenen. [Sprungmarke, Überschrift] in der Reihenfolge des Films */
@@ -254,14 +256,14 @@ browserTest('Funktionen: beim Scrollen kommen alle Szenen der Reihe nach, danach
     const folge = await p.evaluate(async () => {
       const f = document.querySelector('.film3'), h = f.offsetHeight - innerHeight, r = [];
       for (let i = 0; i <= 200; i++) {
-        scrollTo({ top: h * i / 200, behavior: 'instant' });
+        roller().scrollTo({ top: h * i / 200, behavior: 'instant' });
         await new Promise((ok) => setTimeout(ok, 60));
         for (const e of document.querySelectorAll('.texte .txt')) if (+getComputedStyle(e).opacity > 0.6 && r.at(-1) !== e.querySelector('h2').textContent) r.push(e.querySelector('h2').textContent);
       }
       return r;
     });
     assert.deepEqual(folge, SZENEN.map((s) => s[1]), ruhig ? 'ruhig' : 'bewegt');
-    await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await p.evaluate(() => roller().scrollTo({ top: roller().scrollHeight, behavior: 'instant' }));
     await p.waitForFunction(() => { const b = document.querySelector('.schluss .btn').getBoundingClientRect(); return b.top > 90 && b.bottom < innerHeight; });
     assert.deepEqual(p.fehler, []);
     await p.context().close();
@@ -408,7 +410,7 @@ browserTest('Auf jedem Gerät: Zahlen und Balken laufen beim Hinscrollen hoch, b
       await p.waitForFunction(() => { const n = parseInt(document.querySelector('.live .z-prozent').textContent, 10); return n > 5 && n < 68; });
       await fertig(p);
       assert.deepEqual(await werte(p), FERTIG, String(breite));
-      await p.evaluate(() => scrollTo(0, 0));
+      await p.evaluate(() => roller().scrollTo(0, 0));
       await p.waitForFunction(() => document.querySelector('.live .z-prozent').textContent === '0 %');
     }
     assert.deepEqual(p.fehler, []);
@@ -478,7 +480,7 @@ browserTest('Startseite: unter den Handys läuft eine gerade goldene Linie über
     await p.setViewportSize({ width, height });
     const l = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.held'), '::after'); return { inhalt: c.content, breite: parseFloat(c.width), hoehe: parseFloat(c.height), unten: c.bottom, schatten: c.boxShadow, gold: c.backgroundImage.includes('240, 221, 180') }; });
     /* direkt über der Linie ist es am rechten Rand so dunkel wie darunter: kein Schein, keine Kante */
-    const b = await p.evaluate(() => document.querySelector('.held').getBoundingClientRect().bottom + scrollY);
+    const b = await p.evaluate(() => document.querySelector('.held').getBoundingClientRect().bottom + roller().scrollTop);
     const bild = await p.screenshot({ fullPage: true, clip: { x: width - 6, y: b - 8, width: 4, height: 4 } });
     const rgb = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const x = Object.assign(document.createElement('canvas'), { width: 4, height: 4 }).getContext('2d'); x.drawImage(i, 0, 0); return [...x.getImageData(1, 1, 1, 1).data].slice(0, 3); }, bild.toString('base64'));
     assert.ok(rgb.every((c, i) => Math.abs(c - [15, 15, 17][i]) <= 4), `${width}: Schein über der Linie ${rgb}`);
@@ -524,7 +526,7 @@ browserTest('Lernpuls Pro: Zahlen, Balken und Flamme laufen beim Hinscrollen an,
       await p.waitForFunction(() => document.querySelector('.profilm .z-ziel i').style.width === '70%');
       assert.deepEqual(await stand(), ['70 %', '14', '5', '70%'], String(breite));
       if (i) break;
-      await p.evaluate(() => scrollTo(0, 0));
+      await p.evaluate(() => roller().scrollTo(0, 0));
       await p.waitForFunction(() => document.querySelector('.profilm .z-prozent').textContent === '0 %');
     }
     await p.waitForTimeout(700);
@@ -555,7 +557,7 @@ browserTest('Lernpuls Pro: läuft bei jeder Breite an', async () => {
   const p = await seite('/lp');
   for (const [width, height] of [[320, 640], [360, 740], [390, 844], [430, 932], ...GROSS]) {
     await p.setViewportSize({ width, height });
-    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.evaluate(() => roller().scrollTo({ top: 0, behavior: 'instant' }));
     await p.waitForFunction(() => document.querySelector('.profilm .z-prozent').textContent === '0 %');
     await p.evaluate(() => document.querySelector('.profilm .ziel').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await p.waitForFunction(() => parseInt(document.querySelector('.profilm .z-prozent').textContent, 10) > 0, null, { timeout: 4000 }).catch(() => assert.fail(`${width}: läuft nicht an`));
@@ -689,7 +691,7 @@ browserTest('Bereiche: auf dem iPad quer passen Überschrift, alle fünf Bereich
       const r = await p.evaluate((n) => {
         const v = document.querySelector('.bereiche'), k = (e) => e.getBoundingClientRect(), text = (e) => { const g = document.createRange(); g.selectNodeContents(e); return k(g); };
         v.querySelectorAll('.liste button')[n].click();
-        const kopf = document.querySelector('.kopf').offsetHeight; scrollTo({ top: k(v.querySelector('h2')).top + scrollY - kopf - 16, behavior: 'instant' });
+        const kopf = document.querySelector('.kopf').offsetHeight; roller().scrollTo({ top: k(v.querySelector('h2')).top + roller().scrollTop - kopf - 16, behavior: 'instant' });
         const hy = [...v.querySelectorAll('.pl')].map(k), h2 = text(v.querySelector('h2')), menue = [...v.querySelectorAll('.liste button')].map(text), fk = [...v.querySelectorAll('.liste>li.an .fk b,.liste>li.an .fk span')].map(text), links = Math.min(...hy.map((h) => h.left));
         return { oben: Math.min(h2.top, ...hy.map((h) => h.top)) - kopf, unten: innerHeight - Math.max(k(v.querySelector('.liste')).bottom, ...hy.map((h) => h.bottom), ...fk.map((f) => f.bottom)), einzeilig: h2.height < 100, h2: links - h2.right, mitte: Math.min(...fk.map((f) => f.left)) - Math.max(...menue.map((m) => m.right)), rechts: links - Math.max(...fk.map((f) => f.right)), handy: v.querySelector('.pl').offsetWidth };
       }, n);
@@ -706,7 +708,7 @@ browserTest('Bereiche: auf niedrigen Monitoren bleibt die Anordnung vom Computer
       const r = await p.evaluate((n) => {
         const v = document.querySelector('.bereiche'), k = (e) => e.getBoundingClientRect(), text = (e) => { const g = document.createRange(); g.selectNodeContents(e); return k(g); };
         const knoepfe = [...v.querySelectorAll('.liste button')]; knoepfe[n].click();
-        const kopf = document.querySelector('.kopf').offsetHeight; scrollTo({ top: k(v).top + scrollY - kopf, behavior: 'instant' });
+        const kopf = document.querySelector('.kopf').offsetHeight; roller().scrollTo({ top: k(v).top + roller().scrollTop - kopf, behavior: 'instant' });
         const hy = [...v.querySelectorAll('.pl')].map(k), h2 = text(v.querySelector('h2')), fk = [...v.querySelectorAll('.liste>li.an .fk b,.liste>li.an .fk span')], l = k(v.querySelector('.liste'));
         return { oben: Math.min(h2.top, ...hy.map((h) => h.top)) - kopf, unten: innerHeight - Math.max(l.bottom, ...hy.map((h) => h.bottom)), darunter: Math.min(...fk.map((e) => text(e).top)) - text(knoepfe[n]).bottom, passt: l.bottom - k(v.querySelectorAll('.liste>li')[4]).bottom, h2: Math.min(...hy.map((h) => h.left)) - h2.right, knopf: Math.min(...knoepfe.map((b) => b.offsetHeight)), schrift: Math.min(...fk.map((e) => parseFloat(getComputedStyle(e).fontSize))), handy: v.querySelector('.pl').offsetWidth };
       }, n);
@@ -739,7 +741,7 @@ browserTest('Einrasten: jeder Bereich der Startseite rastet unter dem Kopf ein u
       const kopf = document.querySelector('.kopf').offsetHeight, b = [...document.querySelectorAll('main>section')], aus = [];
       for (const [i, s] of b.entries()) {
         /* absichtlich 40 px daneben: der Browser muss selbst einrasten */
-        scrollTo({ top: s.getBoundingClientRect().top + scrollY - kopf + (i ? -40 : 40), behavior: 'instant' });
+        roller().scrollTo({ top: s.getBoundingClientRect().top + roller().scrollTop - kopf + (i ? -40 : 40), behavior: 'instant' });
         await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
         const k = s.getBoundingClientRect(), teile = [...s.querySelectorAll(i ? 'h2,p,.btn,.pl,.tb,.hy,.film,.liste' : 'h1,p,.btn')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.getBoundingClientRect());
         aus.push({ i, daneben: Math.round((i === b.length - 1 ? document.querySelector('footer').getBoundingClientRect().bottom - innerHeight : k.top - kopf) * 10) / 10, oben: Math.min(...teile.map((t) => t.top)) - kopf, unten: innerHeight - Math.max(...teile.map((t) => t.bottom)), voll: i === b.length - 1 || Math.abs(k.height - (innerHeight - kopf)) <= 1, punkt: [...document.querySelectorAll('.punkte a')].map((e) => (e.classList.contains('an') ? 1 : 0)).join('') });
@@ -764,7 +766,7 @@ browserTest('Einrasten: klappt Safari seine Leiste ein, füllt jeder Bereich wei
     for (const [von, bis] of [[klein, gross], [gross, klein]]) for (let n = 0; n < 5; n++) {
       await p.setViewportSize({ width, height: von });
       await p.waitForTimeout(60);
-      await p.evaluate((n) => { const s = document.querySelectorAll('main>section')[n]; scrollTo({ top: s.getBoundingClientRect().top + scrollY - 84, behavior: 'instant' }); }, n);
+      await p.evaluate((n) => { const s = document.querySelectorAll('main>section')[n]; roller().scrollTo({ top: s.getBoundingClientRect().top + roller().scrollTop - 84, behavior: 'instant' }); }, n);
       await p.waitForTimeout(60);
       await p.setViewportSize({ width, height: bis });
       await p.waitForTimeout(350);
@@ -778,6 +780,22 @@ browserTest('Einrasten: klappt Safari seine Leiste ein, füllt jeder Bereich wei
   assert.deepEqual(p.fehler, []);
 });
 
+/* Rollt die Seite selbst, klappt Safari auf dem iPad mitten im Wischen seine Leiste ein, rechnet alles neu und das Einrasten bleibt hängen (WebKit 266835) */
+browserTest('Einrasten: die Seite selbst rollt nie, nur der Rahmen darin, am Handy rollt sie wie immer', async () => {
+  const p = await seite('/lp', { breite: 1180, hoehe: 680 });
+  await p.mouse.move(590, 340);
+  for (const [width, height, fest] of [[1180, 680, true], [820, 1040, true], [1440, 800, true], [390, 844, false], [932, 430, false]]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => roller().scrollTo({ top: 0, behavior: 'instant' }));
+    await p.waitForTimeout(750);
+    await p.mouse.wheel(0, 120);
+    await p.waitForFunction(() => roller().scrollTop > 60);
+    const r = await p.evaluate(() => ({ seite: scrollY, ueber: document.documentElement.scrollHeight - innerHeight, linie: document.querySelector('.kopf').classList.contains('unten'), kopf: document.querySelector('.kopf').getBoundingClientRect().top }));
+    assert.ok(fest ? r.seite === 0 && r.ueber <= 0 : r.seite > 60 && r.ueber > 500, `${width}: ${JSON.stringify(r)}`);
+    assert.ok(r.linie && r.kopf === 0, `${width}: Kopf ${JSON.stringify(r)}`);
+  }
+});
+
 browserTest('Einrasten: Mausrad und Pfeiltaste gehen je einen Bereich weiter, ein Punkt springt direkt hin', async () => {
   for (const [breite, hoehe] of [[1440, 800], [1180, 680]]) {
     const p = await seite('/lp', { breite, hoehe });
@@ -787,6 +805,7 @@ browserTest('Einrasten: Mausrad und Pfeiltaste gehen je einen Bereich weiter, ei
     for (const n of [1, 2, 3]) { await p.mouse.wheel(0, 120); await bei(n); await p.waitForTimeout(500); await bei(n); }
     await p.mouse.wheel(0, -120); await bei(2); await p.waitForTimeout(500);
     await p.keyboard.press('ArrowDown'); await bei(3); await p.waitForTimeout(500);
+    for (const [t, n] of [['PageUp', 2], ['Space', 3], ['Home', 0], ['PageDown', 1]]) { await p.keyboard.press(t); await bei(n); await p.waitForTimeout(500); }
     await p.locator('.punkte a').nth(1).click(); await bei(1);
     await p.waitForTimeout(500);
     for (let i = 0; i < 5; i++) { await p.mouse.wheel(0, 120); await p.waitForTimeout(900); }
@@ -800,7 +819,7 @@ browserTest('Einrasten: Punkte stehen links neben dem Inhalt, sehen aus wie auf 
   const p = await seite('/lp', { ruhig: true });
   for (const [width, height] of [...RASTEN, [390, 844], [699, 900], [844, 390], [932, 430]]) {
     await p.setViewportSize({ width, height });
-    const r = await p.evaluate(() => { const n = document.querySelector('.punkte'), i = [...n.querySelectorAll('i')].map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }), b = n.getBoundingClientRect(); return { da: n.checkVisibility(), rast: getComputedStyle(document.documentElement).scrollSnapType, i, links: b.left, frei: Math.min(...[...document.querySelectorAll('main h1,main h2,main .liste')].map((e) => e.getBoundingClientRect().left)) - Math.max(...[...n.querySelectorAll('i')].map((e) => e.getBoundingClientRect().right)) }; });
+    const r = await p.evaluate(() => { const n = document.querySelector('.punkte'), i = [...n.querySelectorAll('i')].map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }), b = n.getBoundingClientRect(); return { da: n.checkVisibility(), rast: getComputedStyle(document.body).scrollSnapType, i, links: b.left, frei: Math.min(...[...document.querySelectorAll('main h1,main h2,main .liste')].map((e) => e.getBoundingClientRect().left)) - Math.max(...[...n.querySelectorAll('i')].map((e) => e.getBoundingClientRect().right)) }; });
     if (width < 700 || height < 560) assert.ok(!r.da && r.rast === 'none', `${width}: ${JSON.stringify(r)}`);
     else { assert.ok(r.da && r.rast === 'y mandatory' && r.links >= 0 && r.frei >= 8, `${width}: ${JSON.stringify(r)}`); assert.deepEqual(r.i, [[4, 20], [4, 4], [4, 4], [4, 4], [4, 4]]); }
   }

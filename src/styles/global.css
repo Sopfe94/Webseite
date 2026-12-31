@@ -334,10 +334,12 @@ html.gate-unlocked .sperre{display:none}
 }
 
 /* ---- Startseite ab Tablet: jeder Bereich füllt die Fläche unter dem Kopf und rastet beim Scrollen ein, links ein Punkt je Bereich.
-   --h = diese Fläche (dvh, nicht svh: sie wächst mit, wenn Safari auf dem iPad seine Leiste einklappt), --fuss = Höhe des Fußes, der sich den letzten Halt mit „Kostenlos starten“ teilt (scripts/lp.js) ---- */
+   Es rollt body als fester Rahmen, nicht die Seite: sonst klappt Safari auf dem iPad beim Wischen seine Leiste ein, alles wird neu berechnet und das Einrasten hängt.
+   --h = diese Fläche, --fuss = Höhe des Fußes, der sich den letzten Halt mit „Kostenlos starten“ teilt (scripts/lp.js) ---- */
 .punkte{display:none}
 @media(min-width:700px) and (min-height:560px){
-  html:has(.punkte){--h:calc(100dvh - 84px);scroll-snap-type:y mandatory;scroll-padding-top:84px}
+  html:has(.punkte){--h:calc(100dvh - 84px);height:100%;overflow:hidden}
+  html:has(.punkte) body{height:100dvh;overflow:hidden auto;overscroll-behavior:none;scroll-snap-type:y mandatory;scroll-padding-top:84px}
   html:has(.punkte) main>section{scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;min-height:var(--h);padding-block:0;display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
   html:has(.punkte) main>section>.w{width:100%}
   html:has(.punkte) main>.letzt{padding-block:0;min-height:calc(var(--h) - var(--fuss,247px))}

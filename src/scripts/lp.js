@@ -22,9 +22,9 @@ addEventListener('pagehide', () => menue(false));
 
 /* Kopf bekommt beim Scrollen eine Linie */
 function rollen() {
-  kopf.classList.toggle('unten', scrollY > 8);
+  kopf.classList.toggle('unten', (scrollY || document.body.scrollTop) > 8);
 }
-addEventListener('scroll', rollen, { passive: true });
+addEventListener('scroll', rollen, { passive: true, capture: true });
 rollen();
 
 /* Übersicht ab Tablet: Bereiche rasten ein (global.css), links zeigt ein Punkt je Bereich, wo man ist */
@@ -32,24 +32,39 @@ const punkte = $$('.punkte a');
 if (punkte.length) {
   const bereiche = $$('main>section'), html = document.documentElement;
   const rastet = matchMedia('(min-width:700px) and (min-height:560px)'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
-  let sperre = 0, jetzt = 0, finger = false, pruefen = false, ruhe;
-  const hoehe = (i) => Math.min(bereiche[i].getBoundingClientRect().top + scrollY - kopf.offsetHeight, html.scrollHeight - innerHeight);
-  const hier = () => bereiche.reduce((n, _, i) => (Math.abs(hoehe(i) - scrollY) < Math.abs(hoehe(n) - scrollY) ? i : n), 0);
-  const zeigen = () => { const n = jetzt = hier(); punkte.forEach((p, i) => { p.classList.toggle('an', i === n); if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); }); };
-  const gehen = (i) => scrollTo({ top: hoehe(Math.max(0, Math.min(i, bereiche.length - 1))), behavior: ruhig.matches ? 'instant' : 'smooth' });
-  /* Klappt Safari seine Leiste ein oder aus, ändert sich die sichtbare Höhe und mit ihr jeder Bereich (global.css): danach auf demselben Bereich bleiben */
-  const halten = () => { clearTimeout(ruhe); if (pruefen) ruhe = setTimeout(() => { if (finger) return; pruefen = false; if (rastet.matches && !(visualViewport?.scale > 1.01) && Math.abs(scrollY - hoehe(hier())) > 1) scrollTo({ top: hoehe(jetzt), behavior: 'instant' }); }, 120); };
-  const messen = () => {
-    html.style.setProperty('--fuss', html.scrollHeight - bereiche.at(-1).getBoundingClientRect().bottom - scrollY + 'px');
-    pruefen = true; halten();
+  /* ab Tablet rollt body als fester Rahmen, nicht die Seite */
+  const rahmen = document.body, fuss = $('footer');
+  let sperre = 0, jetzt = 0, ruhe;
+  const hoehe = (i) => Math.min(bereiche[i].getBoundingClientRect().top + rahmen.scrollTop - kopf.offsetHeight, rahmen.scrollHeight - rahmen.clientHeight);
+  const hier = () => { const y = rahmen.scrollTop, h = bereiche.map((_, i) => Math.abs(hoehe(i) - y)); return h.indexOf(Math.min(...h)); };
+  const zeigen = () => {
+    const n = hier();
+    if (n === jetzt) return;
+    jetzt = n;
+    punkte.forEach((p, i) => { p.classList.toggle('an', i === n); if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
   };
+  const gehen = (i, art = ruhig.matches ? 'instant' : 'smooth') => rahmen.scrollTo({ top: hoehe(Math.max(0, Math.min(i, bereiche.length - 1))), behavior: art });
+  /* Nach dem Drehen oder Ändern der Fenstergröße auf demselben Bereich bleiben */
+  const messen = () => {
+    const n = jetzt;
+    html.style.setProperty('--fuss', fuss.getBoundingClientRect().height + 'px');
+    clearTimeout(ruhe);
+    ruhe = setTimeout(() => { if (rastet.matches && Math.abs(rahmen.scrollTop - hoehe(hier())) > 1) gehen(n, 'instant'); }, 120);
+  };
+  punkte[0].setAttribute('aria-current', 'true');
   punkte.forEach((p, i) => p.addEventListener('click', (e) => { e.preventDefault(); gehen(i); }));
-  addEventListener('scroll', () => { zeigen(); halten(); }, { passive: true });
-  addEventListener('touchstart', () => { finger = true; }, { passive: true });
-  for (const e of ['touchend', 'touchcancel']) addEventListener(e, (t) => { finger = t.touches.length > 0; halten(); }, { passive: true });
+  rahmen.addEventListener('scroll', zeigen, { passive: true });
   addEventListener('resize', messen);
-  addEventListener('load', messen);
-  messen(); zeigen();
+  html.style.setProperty('--fuss', fuss.getBoundingClientRect().height + 'px');
+  zeigen();
+  /* Tasten erreichen den Rahmen nicht von selbst, solange nichts darin angewählt ist */
+  addEventListener('keydown', (e) => {
+    if (!rastet.matches || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || offen() || (e.key === ' ' && e.target.closest('a,button'))) return;
+    const zu = { ArrowDown: jetzt + 1, PageDown: jetzt + 1, ' ': jetzt + (e.shiftKey ? -1 : 1), ArrowUp: jetzt - 1, PageUp: jetzt - 1, Home: 0, End: bereiche.length - 1 }[e.key];
+    if (zu === undefined) return;
+    e.preventDefault();
+    gehen(zu);
+  });
   /* Eine Raste am Mausrad ist zu kurz, der Browser spränge zurück: hier geht jede Raste einen Bereich weiter. Trackpad und Finger rasten von selbst ein */
   addEventListener('wheel', (e) => {
     if (!rastet.matches || e.ctrlKey || e.deltaX || !e.wheelDeltaY || e.wheelDeltaY % 120 || e.wheelDeltaY === -3 * e.deltaY || e.target.closest('.blatt')) return;
