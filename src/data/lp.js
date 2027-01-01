@@ -43,7 +43,7 @@ export const TARIFE = [['M4 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z M1.500 17a5.500 5.50
  ['M4 16l1-4L14 3l3 3-9 9zM12 5l3 3','Alle Editor-Werkzeuge','','inklusive']];
 
 export const FRAGEN = [['Ist Lernpuls kostenlos?','Ja. Karteikarten, Kalender, Unterlagen, Netzwerk und Duelle kannst du kostenlos nutzen. Einige Werkzeuge und größere Kontingente gehören zu Lernpuls Pro.'],
- ['Was ist Lernpuls Pro?','Mit Pro bekommst du mehr Werkzeuge im Editor, mehr Platz für Gruppen, Ordner ohne Internet und KI-Klausuren ohne Limit. In der Beta-Phase ist Pro kostenlos, den Zugang schalten wir dir persönlich frei.'],
+ ['Was ist Lernpuls Pro?','Mit Pro bekommst du mehr Werkzeuge im Editor, mehr Platz für Gruppen, Ordner ohne Internet und KI-Klausuren ohne Limit. Pro kostet 3,99 €.'],
  ['Auf welchen Geräten läuft Lernpuls?','Lernpuls läuft auf iOS, Android, Tablet und Desktop, direkt im Browser oder als installierte App auf dem Homescreen.'],
  ['Muss ich etwas installieren?','Nein, Lernpuls läuft direkt im Browser. Du kannst die App aber auf deinem Homescreen installieren, dann startet sie wie jede andere App.'],
  ['Werden meine Daten getrackt?','Nein. Lernpuls verwendet keine Tracking-Cookies. Details findest du in der Datenschutzerklärung.'],

@@ -111,16 +111,31 @@ $$('[data-ger]').forEach((b) => b.addEventListener('click', () => {
   $$('.galerie').forEach((g) => { g.hidden = !g.classList.contains(b.dataset.ger); });
 }));
 
-/* Preise: Pro-Video */
+/* Preise: Pro-Video. Startet von allein, sobald es zu sehen ist (auch nach der Code-Eingabe). Ohne Ton, anders erlaubt es kein Browser;
+   lehnt das Gerät auch das ab, bleibt der Knopf. Der Knopf startet immer mit Ton. */
 const film = $('#profilm');
 if (film) {
   const v = $('video', film);
   const start = $('button', film);
   const zeige = (laeuft) => { v.controls = laeuft; start.hidden = laeuft; };
-  start.addEventListener('click', () => { zeige(true); v.focus(); v.play().catch(() => zeige(false)); });
+  start.addEventListener('click', () => { v.muted = false; zeige(true); v.focus(); v.play().catch(() => zeige(false)); });
   v.addEventListener('ended', () => {
     const amVideo = document.activeElement === v;
     zeige(false);
     if (amVideo) start.focus();
   });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.addEventListener('playing', () => {
+      const amKnopf = document.activeElement === start;
+      zeige(true);
+      if (amKnopf) v.focus();
+    }, { once: true });
+    new IntersectionObserver((e, io) => {
+      if (!e.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      if (start.hidden) return; // schon von Hand gestartet
+      v.muted = true;
+      v.play().catch(() => {});
+    }).observe(film);
+  }
 }

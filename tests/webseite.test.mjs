@@ -381,14 +381,78 @@ browserTest('Code-Eingabe ist auch auf niedrigem Bildschirm ganz erreichbar', as
   await p.waitForFunction(() => document.querySelector('#site-gate-btn').getBoundingClientRect().bottom <= innerHeight);
 });
 
+/* Der Test-Browser kennt kein H.264: play() wird nachgestellt und merkt sich, ob der Ton aus war. ablehnen: wie im Stromsparmodus */
+const spieler = (ablehnen) => (p) => p.addInitScript((nein) => {
+  window.plays = [];
+  HTMLMediaElement.prototype.play = function () {
+    window.plays.push(this.muted);
+    if (nein && !window.darf) return Promise.reject(new DOMException('nein', 'NotAllowedError'));
+    setTimeout(() => this.dispatchEvent(new Event('playing')));
+    return Promise.resolve();
+  };
+}, ablehnen);
+const filmStand = (p) => p.evaluate(() => ({ plays: window.plays, knopf: !document.querySelector('#profilm button').hidden, leiste: document.querySelector('#profilm video').controls }));
+
 browserTest('Pro-Video: Tastatur bleibt beim Video, danach kommt der Knopf zurück', async () => {
-  const p = await seite('/lp/preise');
-  await p.evaluate(() => { HTMLMediaElement.prototype.play = async () => {}; });
+  const p = await seite('/lp/preise', { vorher: spieler(true) });
+  await p.waitForFunction(() => window.plays.length === 1);
+  await p.evaluate(() => { window.darf = true; });
   await p.locator('#profilm button').focus();
   await p.keyboard.press('Enter');
   assert.equal(await p.evaluate(() => document.activeElement.tagName), 'VIDEO');
   await p.evaluate(() => document.querySelector('#profilm video').dispatchEvent(new Event('ended')));
   assert.equal(await p.evaluate(() => document.activeElement.tagName), 'BUTTON');
+});
+
+browserTest('Pro-Video startet beim Aufrufen der Preise-Seite von allein, ohne Ton und mit Bedienleiste', async () => {
+  for (const [breite, hoehe] of [[390, 664], [820, 1180], [1180, 700], [1440, 900]]) {
+    const p = await seite('/lp/preise', { breite, hoehe, vorher: spieler(false) });
+    await p.waitForFunction(() => document.querySelector('#profilm video').controls);
+    assert.deepEqual(await filmStand(p), { plays: [true], knopf: false, leiste: true }, `${breite}`);
+    /* nach dem Ende läuft es nur auf Knopfdruck noch einmal, dann mit Ton */
+    await p.evaluate(() => document.querySelector('#profilm video').dispatchEvent(new Event('ended')));
+    assert.equal((await filmStand(p)).knopf, true);
+    await p.locator('#profilm button').click();
+    await p.waitForFunction(() => document.querySelector('#profilm video').controls);
+    assert.deepEqual((await filmStand(p)).plays, [true, false], `${breite}`);
+    assert.deepEqual(p.fehler, []);
+    await p.context().close();
+  }
+});
+
+browserTest('Pro-Video: lehnt das Gerät den Selbststart ab, bleibt der Knopf; er startet mit Ton', async () => {
+  const p = await seite('/lp/preise', { vorher: spieler(true) });
+  await p.waitForFunction(() => window.plays.length === 1);
+  await p.waitForTimeout(100);
+  assert.deepEqual(await filmStand(p), { plays: [true], knopf: true, leiste: false });
+  await p.evaluate(() => { window.darf = true; });
+  await p.locator('#profilm button').click();
+  await p.waitForFunction(() => document.querySelector('#profilm video').controls);
+  assert.deepEqual((await filmStand(p)).plays, [true, false]);
+  assert.deepEqual(p.fehler, []);
+});
+
+browserTest('Pro-Video startet nicht bei reduzierter Bewegung und nicht hinter der Code-Sperre, aber gleich danach', async () => {
+  const r = await seite('/lp/preise', { ruhig: true, vorher: spieler(false) });
+  await r.waitForTimeout(400);
+  assert.deepEqual(await filmStand(r), { plays: [], knopf: true, leiste: false });
+  const p = await seite('/lp/preise', { offen: false, vorher: spieler(false) });
+  await p.waitForTimeout(400);
+  assert.deepEqual((await filmStand(p)).plays, []);
+  await p.evaluate(() => { document.body.classList.remove('gated'); document.documentElement.classList.add('gate-unlocked'); });
+  await p.waitForFunction(() => window.plays.length === 1);
+});
+
+test('Preise: Pro kostet 3,99 €, der Knopf heißt „Mit Pro starten“ und führt in die App', () => {
+  const pro = html('/lp/preise').split('class="plan"')[2];
+  assert.match(pro, /<p class="preis">3,99\s€/);
+  assert.match(pro, /<a class="btn[^"]*" href="\/lernpuls">Mit Pro starten<\/a>/);
+  assert.doesNotMatch(html('/lp/preise'), /Preis folgt|Pro anfragen/);
+});
+
+/* Die Webseite gilt für die Zeit nach der Beta-Phase */
+test('keine Seite erwähnt eine Beta-Phase oder eine Freischaltung von Hand', () => {
+  for (const s of SEITEN) assert.doesNotMatch(html(s), /\bbeta\b|beta-|testphase|persönlich frei/i, s);
 });
 
 /* „Auf jedem Gerät“: Oberfläche läuft an wie beim Öffnen der App */

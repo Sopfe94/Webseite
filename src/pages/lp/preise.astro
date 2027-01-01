@@ -2,7 +2,6 @@
 import Lp from '../../layouts/Lp.astro';
 import SeitenKopf from '../../components/SeitenKopf.astro';
 import Play from '../../components/Play.astro';
-import Krone from '../../components/Krone.astro';
 import { TARIFE } from '../../data/lp.js';
 ---
 <Lp title="Preise – Lernpuls" description="Lernpuls ist kostenlos nutzbar. Lernpuls Pro bietet mehr Werkzeuge, mehr Platz und KI-Klausuren ohne Limit.">
@@ -12,7 +11,7 @@ import { TARIFE } from '../../data/lp.js';
 
     <section class="teil" style="padding-top:64px"><div class="plaene">
       <div class="plan"><h2>Kostenlos</h2><p class="preis">0 €</p><ul><li>Karteikarten, Stapel und Ordner</li><li>Kalender und Lernempfehlungen</li><li>Unterlagen in deinem Google Drive</li><li>Netzwerk mit Gruppe, Chat und Duellen</li><li>Fünf KI-Klausuren im Monat</li></ul><a class="btn" href="/lernpuls">Jetzt loslegen</a></div>
-      <div class="plan"><h2>Lernpuls <em>Pro</em></h2><p class="preis txt">Preis folgt</p><ul><li>Alles aus Kostenlos</li><li>Alle Werkzeuge im Editor</li><li>Beliebig viele Gruppen, doppelt so viel Platz</li><li>Ordner auch ohne Internet lesen</li><li>KI-Klausuren ohne Limit</li><li>Eigener Notenschlüssel und Quartale</li></ul><a class="btn still" href="/lp/kontakt">Pro anfragen</a></div>
+      <div class="plan"><h2>Lernpuls <em>Pro</em></h2><p class="preis">3,99 €</p><ul><li>Alles aus Kostenlos</li><li>Alle Werkzeuge im Editor</li><li>Beliebig viele Gruppen, doppelt so viel Platz</li><li>Ordner auch ohne Internet lesen</li><li>KI-Klausuren ohne Limit</li><li>Eigener Notenschlüssel und Quartale</li></ul><a class="btn" href="/lernpuls">Mit Pro starten</a></div>
     </div></section>
 
     <section class="teil letzt" style="padding-top:72px">
@@ -21,7 +20,6 @@ import { TARIFE } from '../../data/lp.js';
         <tr><th scope="row"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d={zeichen} /></svg>{name}</span></th><td>{ohne || <i class="nein" role="img" aria-label="nicht inklusive"></i>}</td><td>{mit}</td></tr>
       ))}</tbody></table>
       <p class="klein">Im Editor zusätzlich: PDF verknüpfen, Schriftarten, Markieren, Aufzählungen, Bildform, Freistellen, Drehen und Hintergrund.</p>
-      <div class="beta"><Krone /><div><b>In der Beta-Phase kostenlos</b><span>Den Pro-Zugang schalten wir dir persönlich frei.</span></div></div>
     </section>
   </div>
 </Lp>
