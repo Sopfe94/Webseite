@@ -443,11 +443,12 @@ browserTest('Pro-Video startet nicht bei reduzierter Bewegung und nicht hinter d
   await p.waitForFunction(() => window.plays.length === 1);
 });
 
-test('Preise: Pro kostet 3,99 €, der Knopf heißt „Mit Pro starten“ und führt in die App', () => {
+test('Preise: Pro kostet 3,99 € im Monat, der Knopf heißt „Mit Pro starten“ und führt in die App', () => {
   const pro = html('/lp/preise').split('class="plan"')[2];
-  assert.match(pro, /<p class="preis">3,99\s€/);
+  assert.match(pro, /<p class="preis">3,99\s€ <small>im Monat<\/small><\/p>/);
   assert.match(pro, /<a class="btn[^"]*" href="\/lernpuls">Mit Pro starten<\/a>/);
   assert.doesNotMatch(html('/lp/preise'), /Preis folgt|Pro anfragen/);
+  assert.match(html('/lp/faq'), /3,99\s€ im Monat/);
 });
 
 /* Die Webseite gilt für die Zeit nach der Beta-Phase */
